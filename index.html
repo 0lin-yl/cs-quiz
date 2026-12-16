@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>码题 · 计算机专业刷题站</title>
+<meta name="description" content="面向计算机专业的在线刷题站：MySQL 数据库题库，支持刷题模式与限时测验。">
+<link rel="stylesheet" href="assets/app.css?v=20261217a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="#/">
+    <span class="logo-mark">码</span>
+    <span class="logo-text">码题<em>计算机刷题站</em></span>
+  </a>
+  <nav class="nav">
+    <a href="#/" data-nav="home">首页</a>
+    <a href="#/practice" data-nav="practice">刷题</a>
+    <a href="#/exam" data-nav="exam">测验</a>
+    <a href="#/wrong" data-nav="wrong">错题本</a>
+    <a href="#/stats" data-nav="stats">统计</a>
+    <a href="review-caun.html" title="中国农业大学真题 62 题，逐题审核用">农大卷审核</a>
+  </nav>
+  <button class="ghost-btn" id="aboutBtn" title="关于本站">说明</button>
+</header>
+
+<main id="app"></main>
+
+<footer class="foot">
+  <span>题库内容来自公开的课程试卷、等级考试样题与习题集，仅供学习自测使用；每题均标注来源，无来源者为平台自编题。</span>
+  <span>答题记录保存在本机浏览器，不上传、不收集。</span>
+</footer>
+
+<div class="modal" id="aboutModal" hidden>
+  <div class="modal-card">
+    <h3>关于本站</h3>
+    <p><b>是什么：</b>面向计算机专业学生的自测刷题站。目前上线「MySQL / 数据库」科目：58 道题，按 11 个知识板块、45 个考点和 6 种题型归类，后续持续补充；其余科目正在筹备。</p>
+    <p><b>怎么刷：</b>「刷题模式」边做边看答案，适合第一轮打基础；「测验模式」随机组卷、满分 100，交卷后才能看答案和错题，适合考前检测。</p>
+    <p><b>题型与判分：</b>单选、多选、判断、填空自动判分；SQL 大题与简答题交卷后对照标准答案自评（会 / 半会 / 不会）。</p>
+    <p><b>数据在哪：</b>答题进度、错题本、成绩记录都存在你自己浏览器的本地存储里，换设备或清缓存会丢失，不会上传到任何服务器。</p>
+    <p><b>来源说明：</b>题库取自公开的课程期末试卷、全国计算机等级考试样题、开放大学期末题库及出版社配套习题，按 11 个知识板块、45 个考点与题型重新归类整理，每题标注可追溯的出处；无法确认出处的题目不标来源，作为平台自编题使用。如涉及版权问题请联系删除。</p>
+    <button class="primary-btn" id="closeAbout">知道了</button>
+  </div>
+</div>
+
+<script src="data/mysql/questions.js?v=20261217a"></script>
+<script src="data/mysql/topics.js?v=20261217a"></script>
+<script src="data/subjects.js?v=20261217a"></script>
+<script src="assets/app.js?v=20261217a"></script>
+</body>
+</html>

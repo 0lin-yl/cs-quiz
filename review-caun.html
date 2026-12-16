@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>农大卷审核 · 码题</title>
+<meta name="description" content="中国农业大学《数据库系统原理及MySQL应用》课程考试试题逐题审核页，共 62 题，顺序与试卷一致。">
+<link rel="stylesheet" href="assets/app.css?v=20261216f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+<style>
+  body{background:var(--bg,#f6f7fb)}
+  .rv-wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+  .nav-cur{font-size:14px;color:var(--brand-d);background:var(--brand-l);padding:7px 13px;border-radius:9px;font-weight:600}
+  .rv-hero{margin-bottom:14px}
+  .rv-hero h1{font-size:21px;letter-spacing:-.2px}
+  .rv-hero p{color:var(--ink-2);font-size:13.5px;margin:8px 0 0}
+  .rv-stat{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--ink-2)}
+  .rv-stat b{font-size:17px;color:var(--ink);margin-right:3px}
+  .rv-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .rv-list{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+  .rv-sec{margin:22px 0 2px;font-size:13.5px;font-weight:700;color:var(--ink-2);letter-spacing:.4px}
+  .rv-sec:first-child{margin-top:4px}
+  .rv-no{font-size:15px}
+  .rv-src{font-size:12px;color:var(--ink-3)}
+  .rv-ans{margin-top:16px;border-radius:12px;padding:14px 16px;background:#f7f9fd;border:1px solid var(--line)}
+  .rv-ans .kd{font-size:12.5px;color:var(--ink-3);margin-bottom:6px}
+  .rv-ans .val{font-size:15px;line-height:1.8;white-space:pre-wrap;word-break:break-word;font-weight:600;color:var(--brand-d)}
+  .rv-ans .val.long{font-weight:400;color:var(--ink)}
+  .rv-ans .val.long b{color:var(--brand-d)}
+  .rv-mark{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .rv-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px;font-size:13.5px;color:var(--ink-2);cursor:pointer}
+  .rv-btn:hover{border-color:#cfd8e6;color:var(--ink)}
+  .rv-btn.ok.on{background:var(--ok-bg);border-color:#c8ebda;color:var(--ok);font-weight:600}
+  .rv-btn.bad.on{background:var(--bad-bg);border-color:#f6cfcb;color:var(--bad);font-weight:600}
+  .rv-note{flex:1;min-width:200px;border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:13px;font-family:inherit;outline:none}
+  .rv-note:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-l)}
+  .rv-empty{color:var(--ink-3);text-align:center;padding:40px 0;font-size:14px}
+  .rv-done{font-size:12px;padding:2px 8px;border-radius:99px}
+  .rv-done.ok{background:var(--ok-bg);color:var(--ok)}
+  .rv-done.bad{background:var(--bad-bg);color:var(--bad)}
+  .rv-done.none{background:#f0f3f8;color:var(--ink-3)}
+  .rv-ex{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:11px 13px;background:#fcfdff}
+  .rv-ex .kd{font-size:12.5px;color:var(--ink-3);margin-bottom:7px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .rv-extext{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13.5px;line-height:1.7;font-family:inherit;color:var(--ink);resize:vertical;outline:none;min-height:62px}
+  .rv-extext:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-l)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="index.html">
+    <span class="logo-mark">码</span>
+    <span class="logo-text">码题<em>计算机刷题站</em></span>
+  </a>
+  <nav class="nav">
+    <a href="index.html">首页</a>
+    <a href="index.html#/practice">刷题</a>
+    <a href="index.html#/exam">测验</a>
+    <a href="index.html#/wrong">错题本</a>
+    <a href="index.html#/stats">统计</a>
+    <span class="nav-cur">农大卷审核 · 62 题</span>
+  </nav>
+  <button class="ghost-btn" id="toggleAns">隐藏答案</button>
+  <button class="ghost-btn" id="genBtn" style="margin-left:8px" title="把本地新增的解析一起写回 data/mysql/questions.js">生成源码</button>
+  <button class="ghost-btn" id="exportBtn" style="margin-left:8px">导出结果</button>
+</header>
+
+<main class="rv-wrap">
+  <div class="card pad rv-hero">
+    <h1>中国农业大学《数据库系统原理及MySQL应用（第三版）》课程考试试题</h1>
+    <p>题目顺序与试卷完全一致：单选 20 → 多选 10 → 判断 10 → 填空 10 → SQL 程序填空 5 → 综合应用 3（试题一/二/三）。每题右上角标出它归属的板块与考点，右下角可以标「通过 / 存疑」并写备注。<b>解析是选填的</b>：想给它加解析就写在题目下方的输入框里，留空就不写进源码；写完点右上角「生成源码」，下载新的 questions.js 覆盖 data/mysql/questions.js 即可。标记、备注、解析都只存在本机浏览器。</p>
+    <div class="rv-stat" id="stat"></div>
+    <div class="rv-tools">
+      <button class="chip on" data-filter="all">全部</button>
+      <button class="chip" data-filter="none">未审核</button>
+      <button class="chip" data-filter="ok">已通过</button>
+      <button class="chip" data-filter="bad">存疑</button>
+      <span style="width:12px"></span>
+      <button class="chip on" data-type="all">所有题型</button>
+      <button class="chip" data-type="single">单选</button>
+      <button class="chip" data-type="multiple">多选</button>
+      <button class="chip" data-type="judge">判断</button>
+      <button class="chip" data-type="fill">填空</button>
+      <button class="chip" data-type="sql">SQL</button>
+      <button class="chip" data-type="short">简答</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="bar" style="width:0%"></i></div>
+  </div>
+
+  <div class="rv-list" id="list"></div>
+</main>
+
+<script src="data/mysql/topics.js?v=20261217a"></script>
+<script>
+/* 题库用时间戳动态加载：覆盖 data/mysql/questions.js 后刷新即可拿到新文件，不受浏览器缓存影响 */
+window.bootReview = function () {
+  var QS = window.QB_MYSQL || [];
+  var CHS = window.CHAPTERS_MYSQL || [];
+  var SRC = (QS[0] && QS[0].source) || [];
+
+  // 试卷大题分段（与 data/mysql/questions.js 的注释一致，按 id 区间切）
+  var SECTIONS = [
+    { name: '一、单项选择题', short: '单选', from: 'ca0001', to: 'ca0020' },
+    { name: '二、多项选择题', short: '多选', from: 'ca0021', to: 'ca0030' },
+    { name: '三、判断题', short: '判断', from: 'ca0031', to: 'ca0040' },
+    { name: '四、概念填空题', short: '填空', from: 'ca0041', to: 'ca0050' },
+    { name: '五、SQL 程序填空题', short: 'SQL', from: 'ca0051', to: 'ca0055' },
+    { name: '附、综合应用题', short: '综合', from: 'ca0056', to: 'ca0058' }
+  ];
+  var TYPE_NAME = { single: '单选', multiple: '多选', judge: '判断', fill: '填空', sql: 'SQL 题', short: '简答' };
+
+  // 章节 / 考点名称
+  var CHNAME = {}, PTNAME = {};
+  CHS.forEach(function (c) {
+    CHNAME[c.id] = c.name;
+    (c.points || []).forEach(function (p) { PTNAME[p.id] = p.name; });
+  });
+
+  // 每题的试卷题号（如「单选 3」「SQL 任务 2」「试题一」）
+  var NO = {};
+  SECTIONS.forEach(function (s) {
+    var n = 0;
+    QS.forEach(function (q) {
+      if (q.id >= s.from && q.id <= s.to) { n++; NO[q.id] = s.short + ' ' + n; }
+    });
+  });
+
+  // 综合应用题按试卷原样标注（试题一 / 试题二 / 试题三·问几）
+  var LABEL = { ca0056: '试题一', ca0057: '试题二', ca0058: '试题三' };
+
+  var KEY = 'caun-review-v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  // 本题当前生效的解析：本地改过就用本地的，否则用源码里的 q.explain
+  function effEx(q) {
+    var s = state[q.id];
+    if (s && typeof s.ex === 'string') return s.ex;
+    return q.explain || '';
+  }
+
+  var filter = 'all', typeFilter = 'all', showAns = true;
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function figImg(q) {
+    return q.img ? '<img class="qimg" src="' + esc(q.img) + '" alt="题目配图" loading="lazy">' : '';
+  }
+
+  // 题干里的 {{img}} 就是图片要插的位置；没有占位符时图片跟在题干后面
+  function stemHtml(q) {
+    var s = String(q.stem == null ? '' : q.stem);
+    if (q.img && s.indexOf('{{img}}') >= 0) return s.split('{{img}}').map(esc).join(figImg(q));
+    return esc(s.replace(/\{\{img\}\}/g, '')) + figImg(q);
+  }
+
+  function ansBlock(q) {
+    var h = '<div class="rv-ans"><div class="kd">参考答案</div>';
+    if (q.type === 'single' || q.type === 'multiple') {
+      h += '<div class="val">' + esc(q.answer) + '</div>';
+    } else if (q.type === 'judge') {
+      h += '<div class="val">' + esc(q.answer) + '</div>';
+    } else {
+      h += '<div class="val long">' + esc(q.answer).replace(/\n/g, '<br>') + '</div>';
+    }
+    return h + '</div>';
+  }
+
+  function optBlock(q) {
+    if (q.type !== 'single' && q.type !== 'multiple') return '';
+    var ans = q.answer || '';
+    return '<div class="opts">' + (q.options || []).map(function (o) {
+      var cls = 'opt rv-opt';
+      if (showAns && ans.indexOf(o.k) >= 0) cls += ' right';
+      return '<div class="' + cls + '" data-k="' + esc(o.k) + '"><span class="k">' + esc(o.k) + '</span><span>' + esc(o.t) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function card(q, idx) {
+    var st = state[q.id] || {};
+    var sec = SECTIONS.filter(function (s) { return q.id >= s.from && q.id <= s.to; })[0] || { name: '未分段' };
+    var chap = (q.chapter || '') + ' ' + (CHNAME[q.chapter] || '');
+    var pt = (q.topic || '') + ' ' + (PTNAME[q.topic] || '');
+    var mark = st.s === 'ok' ? '<span class="rv-done ok">已通过</span>' : (st.s === 'bad' ? '<span class="rv-done bad">存疑</span>' : '<span class="rv-done none">未审核</span>');
+    var h = '';
+    h += '<article class="qcard" id="' + q.id + '">';
+    h += '<div class="qhead"><div class="row" style="gap:8px">';
+    h += '<b class="rv-no">' + esc(LABEL[q.id] || NO[q.id] || '') + '</b>';
+    h += '<span class="tag" title="题型">' + esc(sec.short === '综合' ? '综合应用' : (TYPE_NAME[q.type] || q.type)) + '</span>';
+    h += '<span class="tag" title="' + esc(chap + ' › ' + pt) + '">' + esc(q.chapter + ' · ' + (CHNAME[q.chapter] || '')) + '</span>';
+    h += '<span class="tag green" title="' + esc(pt) + '">' + esc(q.topic + ' · ' + (PTNAME[q.topic] || '')) + '</span>';
+    h += '</div><div class="row" style="gap:8px">' + (effEx(q) ? '<span class="tag amber">有解析</span>' : '') + mark + '<span class="rv-src">#' + (idx + 1) + '/' + QS.length + '</span></div></div>';
+    h += '<div class="qbody">';
+    h += '<div class="qstem">' + stemHtml(q) + '</div>';
+    h += optBlock(q);
+    if (showAns) h += ansBlock(q);
+    var ex = effEx(q);
+    h += '<div class="rv-ex"><div class="kd">解析（选填）' + (ex ? '<span class="rv-done ok">有解析</span>' : '<span class="rv-done none">暂无</span>') + (q.explain ? '<span class="rv-src">源码中已有</span>' : '') + '</div>';
+    h += '<textarea class="rv-extext" data-ex="' + q.id + '" rows="3" placeholder="想给这题加解析就写在这里，比如：InnoDB 支持事务与外键、是 5.5 之后的默认引擎，MyISAM 不支持，故选 B。留空则这题不写入 explain 字段。">' + esc(ex) + '</textarea></div>';
+    h += '</div>';
+    h += '<div class="qactions"><div class="rv-mark">';
+    h += '<button class="rv-btn ok' + (st.s === 'ok' ? ' on' : '') + '" data-act="ok" data-id="' + q.id + '">✓ 通过</button>';
+    h += '<button class="rv-btn bad' + (st.s === 'bad' ? ' on' : '') + '" data-act="bad" data-id="' + q.id + '">⚠ 存疑</button>';
+    h += '<input class="rv-note" data-note="' + q.id + '" placeholder="备注（改了什么、哪里不确定）" value="' + esc(st.note || '') + '">';
+    h += '</div><span class="rv-src">考点：' + esc(pt) + '</span></div>';
+    h += '</article>';
+    return h;
+  }
+
+  function visible() {
+    return QS.filter(function (q) {
+      var s = (state[q.id] || {}).s || 'none';
+      if (filter !== 'all' && s !== filter) return false;
+      if (typeFilter !== 'all' && q.type !== typeFilter) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    var list = visible();
+    var out = '', lastSec = '';
+    list.forEach(function (q) {
+      var sec = SECTIONS.filter(function (s) { return q.id >= s.from && q.id <= s.to; })[0];
+      var name = sec ? sec.name : '';
+      if (name !== lastSec) { out += '<div class="rv-sec">' + esc(name) + '</div>'; lastSec = name; }
+      out += card(q, QS.indexOf(q));
+    });
+    document.getElementById('list').innerHTML = out || '<div class="rv-empty">这个筛选条件下没有题目。</div>';
+    stats();
+  }
+
+  function stats() {
+    var ok = 0, bad = 0, ex = 0;
+    QS.forEach(function (q) {
+      var s = (state[q.id] || {}).s;
+      if (s === 'ok') ok++; else if (s === 'bad') bad++;
+      if (effEx(q).trim()) ex++;
+    });
+    var none = QS.length - ok - bad;
+    document.getElementById('stat').innerHTML =
+      '<span><b>' + QS.length + '</b>题</span>' +
+      '<span><b style="color:var(--ok)">' + ok + '</b>已通过</span>' +
+      '<span><b style="color:var(--bad)">' + bad + '</b>存疑</span>' +
+      '<span><b>' + none + '</b>未审核</span>' +
+      '<span><b style="color:var(--warn)">' + ex + '</b>写了解析</span>' +
+      '<span class="muted">来源：' + esc(SRC.join(' · ')) + '</span>';
+    document.getElementById('bar').style.width = (ok / QS.length * 100).toFixed(1) + '%';
+  }
+
+  document.getElementById('list').addEventListener('click', function (e) {
+    var b = e.target.closest('.rv-btn');
+    if (b) {
+      var id = b.dataset.id, act = b.dataset.act;
+      var cur = state[id] || {};
+      cur.s = (cur.s === act) ? undefined : act;
+      if (!cur.s) delete cur.s;
+      state[id] = cur;
+      if (!Object.keys(cur).length) delete state[id];
+      save();
+      render();
+      return;
+    }
+    var o = e.target.closest('.rv-opt');
+    if (o && !showAns) o.classList.toggle('sel');
+  });
+
+  document.getElementById('list').addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.classList && t.classList.contains('rv-extext')) {
+      var qid = t.dataset.ex;
+      state[qid] = state[qid] || {};
+      state[qid].ex = t.value;
+      save();
+      return;
+    }
+    var n = t.closest('.rv-note');
+    if (!n) return;
+    var id = n.dataset.note;
+    state[id] = state[id] || {};
+    state[id].note = n.value;
+    if (!state[id].s && !n.value) delete state[id];
+    save();
+  });
+
+  var chips = document.querySelectorAll('.rv-tools .chip');
+  Array.prototype.forEach.call(chips, function (c) {
+    c.addEventListener('click', function () {
+      if (c.dataset.filter) {
+        filter = c.dataset.filter;
+        document.querySelectorAll('.rv-tools [data-filter]').forEach(function (x) { x.classList.toggle('on', x === c); });
+      } else {
+        typeFilter = c.dataset.type;
+        document.querySelectorAll('.rv-tools [data-type]').forEach(function (x) { x.classList.toggle('on', x === c); });
+      }
+      render();
+    });
+  });
+
+  document.getElementById('toggleAns').addEventListener('click', function () {
+    showAns = !showAns;
+    this.textContent = showAns ? '隐藏答案' : '显示答案';
+    render();
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', function () {
+    var rows = QS.map(function (q) {
+      var s = state[q.id] || {};
+      return { id: q.id, no: LABEL[q.id] || NO[q.id], type: q.type, chapter: q.chapter, topic: q.topic, review: s.s || 'none', note: s.note || '' };
+    });
+    var blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '农大卷审核结果.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  // ===== 生成源码：把本地新写的解析一起写回 data/mysql/questions.js =====
+  function q2js(q) {
+    var ex = effEx(q);
+    var L = [];
+    L.push('  {');
+    L.push('    id: ' + JSON.stringify(q.id) + ',');
+    L.push('    type: ' + JSON.stringify(q.type) + ',');
+    L.push('    stem: ' + JSON.stringify(q.stem) + ',');
+    if (q.img) L.push('    img: ' + JSON.stringify(q.img) + ',');
+    if (q.options && q.options.length) {
+      L.push('    options: [' + q.options.map(function (o) { return '{ k: ' + JSON.stringify(o.k) + ', t: ' + JSON.stringify(o.t) + ' }'; }).join(', ') + '],');
+    }
+    L.push('    answer: ' + JSON.stringify(q.answer) + ',');
+    if (ex.trim()) L.push('    explain: ' + JSON.stringify(ex) + ',');
+    L.push('    chapter: ' + JSON.stringify(q.chapter) + ',');
+    L.push('    topic: ' + JSON.stringify(q.topic) + ',');
+    L.push('    diff: ' + q.diff + ',');
+    L.push('    source: ' + JSON.stringify(q.source || null));
+    L.push('  }');
+    return L.join('\n');
+  }
+
+  function buildSource() {
+    var out = [], nEx = 0;
+    out.push('/* ============================================================');
+    out.push('   码题 · 中国农业大学《数据库系统原理及MySQL应用（第三版）》课程考试试题');
+    out.push('   ------------------------------------------------------------');
+    out.push('   共 ' + QS.length + ' 题，顺序与试卷完全一致（由审核页 review-caun.html 生成）');
+    out.push('     ' + SECTIONS.map(function (s) { return s.name + '（' + QS.filter(function (q) { return q.id >= s.from && q.id <= s.to; }).length + '）'; }).join('  '));
+    out.push('   explain 为选填字段：只有写了内容的题目才会带上，其余题目没有这一行。');
+    out.push('============================================================ */');
+    out.push('window.QB_MYSQL = [');
+    out.push('');
+    SECTIONS.forEach(function (s, si) {
+      var part = QS.filter(function (q) { return q.id >= s.from && q.id <= s.to; });
+      out.push('  /* ===================== ' + s.name + ' ===================== */');
+      out.push('');
+      out.push(part.map(function (q) { if (effEx(q).trim()) nEx++; return q2js(q); }).join(',\n\n') + (si < SECTIONS.length - 1 ? ',' : ''));
+      out.push('');
+      if (si < SECTIONS.length - 1) out.push('');
+    });
+    out.push('];');
+    out.push('');
+    return { text: out.join('\n'), nEx: nEx };
+  }
+
+  document.getElementById('genBtn').addEventListener('click', function () {
+    var r = buildSource();
+    var blob = new Blob([r.text], { type: 'text/javascript;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'questions.js';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    var btn = this, old = '生成源码';
+    btn.textContent = '已生成（含 ' + r.nEx + ' 条解析）';
+    setTimeout(function () { btn.textContent = old; }, 1800);
+  });
+
+  render();
+};
+
+(function () {
+  var s = document.createElement('script');
+  s.src = 'data/mysql/questions.js?t=' + Date.now();
+  s.onload = function () { window.bootReview(); };
+  s.onerror = function () {
+    document.getElementById('list').innerHTML = '<div class="rv-empty">没读到 data/mysql/questions.js，检查文件路径是否还在原处。</div>';
+  };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
