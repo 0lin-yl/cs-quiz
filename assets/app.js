@@ -155,10 +155,12 @@
   const hasOptions = q => q.type === "single" || q.type === "multiple";
   const isComplex = q => q.type === "complex";
 
+  /* 参考答案里的配图（如 E-R 图），只在点了「看参考答案」之后出现 */
+  const ansImg = s => (s && s.aimg ? `<img class="qimg ansimg" src="${esc(s.aimg)}" alt="参考答案配图">` : "");
   /* 复合题的小问答案：一排排「小问号 + 参考答案」 */
   function subsAnswerHtml(q) {
     return (q.subs || []).map(s =>
-      `<div class="subans"><b>${esc(s.no)}．</b>${esc(s.answer).replace(/\n/g, "<br>")}</div>`
+      `<div class="subans"><b>${esc(s.no)}．</b>${esc(s.answer).replace(/\n/g, "<br>")}${ansImg(s)}</div>`
     ).join("");
   }
   /* 复合题「小问题干 + 参考答案」成对渲染（错题本、报告用，方便脱离答题页看题） */
@@ -166,7 +168,7 @@
     return (q.subs || []).map(s =>
       `<div class="subq"><div class="subq-h"><b>${esc(s.no)}．</b></div>
         <div class="subq-stem">${esc(s.stem).replace(/\n/g, "<br>")}</div>
-        <div class="subans"><b>答案：</b>${esc(s.answer).replace(/\n/g, "<br>")}</div></div>`
+        <div class="subans"><b>答案：</b>${esc(s.answer).replace(/\n/g, "<br>")}${ansImg(s)}</div></div>`
     ).join("");
   }
   /* 小问上的考点小标签，没填就不显示 */
@@ -511,7 +513,7 @@
           <div class="subq-stem">${esc(s.stem)}</div>
           ${s.img ? `<img class="qimg" src="${esc(s.img)}" alt="小问配图" loading="lazy">` : ""}
           <textarea class="short-input sub-input" data-sub="${cur}" placeholder="先把这一小问的答案写在这里（选填）">${esc(saved[cur] || "")}</textarea>
-          ${shown ? `<div class="subans"><b>参考答案：</b>${esc(s.answer).replace(/\n/g, "<br>")}</div>` : ""}
+          ${shown ? `<div class="subans"><b>参考答案：</b>${esc(s.answer).replace(/\n/g, "<br>")}${ansImg(s)}</div>` : ""}
         </div>
         <div class="row" style="margin-top:14px">
           ${P.peek ? `<span class="muted small">背题模式：答案常显</span>` : `<button class="${shown ? "line-btn" : "primary-btn"}" data-revsub="1">${shown ? "收起答案" : "看参考答案"}</button>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 480" width="980" height="480" style="max-width:100%;height:auto;background:#fff">
+<g font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB',sans-serif">
+<text x="18" y="26" font-size="14" fill="#7a869a">工厂物资：仓库 m∶n 零件（库存量）、供应商 m∶n 零件（供应量）、仓库 1∶n 保管员</text>
+<line x1="140.0" y1="243.0" x2="317.5" y2="173.5" stroke="#5b6b8c" stroke-width="1.6"/>
+<line x1="495.0" y1="104.0" x2="317.5" y2="173.5" stroke="#5b6b8c" stroke-width="1.6"/>
+<line x1="317.5" y1="143.5" x2="317.5" y2="89.5" stroke="#5b6b8c" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="835.0" y1="243.5" x2="665.0" y2="173.8" stroke="#5b6b8c" stroke-width="1.6"/>
+<line x1="495.0" y1="104.0" x2="665.0" y2="173.8" stroke="#5b6b8c" stroke-width="1.6"/>
+<line x1="665.0" y1="143.8" x2="665.0" y2="89.8" stroke="#5b6b8c" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="140.0" y1="243.0" x2="317.5" y2="323.2" stroke="#5b6b8c" stroke-width="1.6"/>
+<line x1="495.0" y1="403.5" x2="317.5" y2="323.2" stroke="#5b6b8c" stroke-width="1.6"/>
+<rect x="400.0" y="40.0" width="190" height="128.0" rx="8" fill="#eef3ff" stroke="#4166b5" stroke-width="1.8"/>
+<text x="495.0" y="67.0" font-size="16" font-weight="700" fill="#1f3a70" text-anchor="middle">零件</text>
+<text x="416.0" y="92.0" font-size="13" fill="#3c4859">零件号（主标识）</text>
+<text x="416.0" y="113.0" font-size="13" fill="#3c4859">零件名</text>
+<text x="416.0" y="134.0" font-size="13" fill="#3c4859">规格</text>
+<text x="416.0" y="155.0" font-size="13" fill="#3c4859">单价</text>
+<rect x="50.0" y="200.0" width="180" height="86.0" rx="8" fill="#eef3ff" stroke="#4166b5" stroke-width="1.8"/>
+<text x="140.0" y="227.0" font-size="16" font-weight="700" fill="#1f3a70" text-anchor="middle">仓库</text>
+<text x="66.0" y="252.0" font-size="13" fill="#3c4859">仓库号（主标识）</text>
+<text x="66.0" y="273.0" font-size="13" fill="#3c4859">仓库面积</text>
+<rect x="740.0" y="190.0" width="190" height="107.0" rx="8" fill="#eef3ff" stroke="#4166b5" stroke-width="1.8"/>
+<text x="835.0" y="217.0" font-size="16" font-weight="700" fill="#1f3a70" text-anchor="middle">供应商</text>
+<text x="756.0" y="242.0" font-size="13" fill="#3c4859">供应商号（主标识）</text>
+<text x="756.0" y="263.0" font-size="13" fill="#3c4859">供应商名</text>
+<text x="756.0" y="284.0" font-size="13" fill="#3c4859">地址</text>
+<rect x="400.0" y="350.0" width="190" height="107.0" rx="8" fill="#eef3ff" stroke="#4166b5" stroke-width="1.8"/>
+<text x="495.0" y="377.0" font-size="16" font-weight="700" fill="#1f3a70" text-anchor="middle">保管员</text>
+<text x="416.0" y="402.0" font-size="13" fill="#3c4859">职工号（主标识）</text>
+<text x="416.0" y="423.0" font-size="13" fill="#3c4859">姓名</text>
+<text x="416.0" y="444.0" font-size="13" fill="#3c4859">仓库号（外码）</text>
+<polygon points="259.5,173.5 317.5,143.5 375.5,173.5 317.5,203.5" fill="#fff6e6" stroke="#c9872a" stroke-width="1.8"/>
+<text x="317.5" y="178.5" font-size="14" font-weight="700" fill="#8a5a12" text-anchor="middle">存放</text>
+<ellipse cx="317.5" cy="103.5" rx="52" ry="18" fill="#eefaef" stroke="#4a9d5f" stroke-width="1.6"/>
+<text x="317.5" y="108.5" font-size="13" fill="#25672f" text-anchor="middle">库存量</text>
+<polygon points="607.0,173.8 665.0,143.8 723.0,173.8 665.0,203.8" fill="#fff6e6" stroke="#c9872a" stroke-width="1.8"/>
+<text x="665.0" y="178.8" font-size="14" font-weight="700" fill="#8a5a12" text-anchor="middle">供应</text>
+<ellipse cx="665.0" cy="103.8" rx="52" ry="18" fill="#eefaef" stroke="#4a9d5f" stroke-width="1.6"/>
+<text x="665.0" y="108.8" font-size="13" fill="#25672f" text-anchor="middle">供应量</text>
+<polygon points="259.5,323.2 317.5,293.2 375.5,323.2 317.5,353.2" fill="#fff6e6" stroke="#c9872a" stroke-width="1.8"/>
+<text x="317.5" y="328.2" font-size="14" font-weight="700" fill="#8a5a12" text-anchor="middle">工作</text>
+<text x="250.1" y="193.9" font-size="15" font-weight="700" fill="#b03a2e" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">m</text>
+<text x="384.9" y="141.1" font-size="15" font-weight="700" fill="#b03a2e" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">n</text>
+<text x="729.6" y="194.3" font-size="15" font-weight="700" fill="#b03a2e" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">m</text>
+<text x="600.4" y="141.2" font-size="15" font-weight="700" fill="#b03a2e" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">n</text>
+<text x="250.1" y="286.8" font-size="15" font-weight="700" fill="#b03a2e" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">1</text>
+<text x="384.9" y="347.7" font-size="15" font-weight="700" fill="#b03a2e" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">n</text>
+</g>
+</svg>

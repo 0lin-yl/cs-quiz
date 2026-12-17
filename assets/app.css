@@ -391,3 +391,5 @@ hr.sep{border:none;border-top:1px solid var(--line);margin:18px 0}
 .qnote-card{border-left:3px solid #e0b559}
 .opt .oimg{display:block;max-width:100%;height:auto;margin:2px 0 4px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .opt .otxt{display:block;margin-top:4px}
+/* 参考答案配图（E-R 图等），只在展开答案后出现 */
+.subans .ansimg { display: block; margin: 10px 0 2px; max-width: 100%; border: 1px solid #e2e7f0; border-radius: 8px; background: #fff; }

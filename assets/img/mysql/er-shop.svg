@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" style="max-width:100%;height:auto;background:#fff">
+<g font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB',sans-serif">
+<text x="18" y="26" font-size="14" fill="#7a869a">商店与顾客：m∶n「购买」联系，联系带属性（矩形=实体，菱形=联系，椭圆=联系属性）</text>
+<line x1="150.0" y1="214.0" x2="455.0" y2="214.0" stroke="#5b6b8c" stroke-width="1.6"/>
+<line x1="760.0" y1="214.0" x2="455.0" y2="214.0" stroke="#5b6b8c" stroke-width="1.6"/>
+<line x1="455.0" y1="180.0" x2="396.0" y2="126.0" stroke="#5b6b8c" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="455.0" y1="180.0" x2="514.0" y2="126.0" stroke="#5b6b8c" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="60.0" y="150.0" width="180" height="128.0" rx="8" fill="#eef3ff" stroke="#4166b5" stroke-width="1.8"/>
+<text x="150.0" y="177.0" font-size="16" font-weight="700" fill="#1f3a70" text-anchor="middle">商店</text>
+<text x="76.0" y="202.0" font-size="13" fill="#3c4859">商店编号（主标识）</text>
+<text x="76.0" y="223.0" font-size="13" fill="#3c4859">商店名</text>
+<text x="76.0" y="244.0" font-size="13" fill="#3c4859">地址</text>
+<text x="76.0" y="265.0" font-size="13" fill="#3c4859">电话</text>
+<rect x="660.0" y="150.0" width="200" height="128.0" rx="8" fill="#eef3ff" stroke="#4166b5" stroke-width="1.8"/>
+<text x="760.0" y="177.0" font-size="16" font-weight="700" fill="#1f3a70" text-anchor="middle">顾客</text>
+<text x="676.0" y="202.0" font-size="13" fill="#3c4859">顾客编号（主标识）</text>
+<text x="676.0" y="223.0" font-size="13" fill="#3c4859">姓名</text>
+<text x="676.0" y="244.0" font-size="13" fill="#3c4859">性别</text>
+<text x="676.0" y="265.0" font-size="13" fill="#3c4859">出生日期</text>
+<polygon points="393.0,214.0 455.0,180.0 517.0,214.0 455.0,248.0" fill="#fff6e6" stroke="#c9872a" stroke-width="1.8"/>
+<text x="455.0" y="219.0" font-size="14" font-weight="700" fill="#8a5a12" text-anchor="middle">购买</text>
+<ellipse cx="396.0" cy="140.0" rx="52" ry="18" fill="#eefaef" stroke="#4a9d5f" stroke-width="1.6"/>
+<text x="396.0" y="145.0" font-size="13" fill="#25672f" text-anchor="middle">消费编号</text>
+<ellipse cx="514.0" cy="140.0" rx="52" ry="18" fill="#eefaef" stroke="#4a9d5f" stroke-width="1.6"/>
+<text x="514.0" y="145.0" font-size="13" fill="#25672f" text-anchor="middle">消费金额</text>
+<text x="339.1" y="208.0" font-size="15" font-weight="700" fill="#b03a2e" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">m</text>
+<text x="570.9" y="208.0" font-size="15" font-weight="700" fill="#b03a2e" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">n</text>
+</g>
+</svg>
