@@ -46,9 +46,9 @@
   function loadDB() {
     try {
       const d = JSON.parse(localStorage.getItem(DB_KEY));
-      if (d && d.v === 1) { d.fav = d.fav || {}; d.rec = d.rec || {}; d.notes = d.notes || []; return d; }
+      if (d && d.v === 1) { d.fav = d.fav || {}; d.rec = d.rec || {}; d.notes = d.notes || []; d.qnotes = d.qnotes || {}; return d; }
     } catch (e) { }
-    return { v: 1, rec: {}, fav: {}, notes: [] };
+    return { v: 1, rec: {}, fav: {}, notes: [], qnotes: {} };
   }
   function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch (e) { } }
   try { localStorage.removeItem(LEGACY_EXAM_KEY); } catch (e) { }
@@ -244,6 +244,7 @@
   const P = {
     revealed: {}, revSub: {}, sel: {}, self: {}, peek: false,
     key: "", list: [], idx: 0, open: {}, fixed: null, sub: {},
+    shuffle: false, gotoQ: "", noteOpen: {},
     /* 目录页的多选状态：topics 里可混装板块编号（C03）与考点编号（C03-2），__none__ 表示未归类的复合大题 */
     pick: { topics: [], types: [], scope: "all" }
   };
@@ -252,17 +253,28 @@
     if (Array.isArray(v)) return v.length ? v.join(",") : "-";
     return (v == null || v === "") ? "-" : String(v);
   }
-  function drillHref(topics, types, scope) {
-    return "#/drill/" + encodeURIComponent(partStr(topics)) + "/" + encodeURIComponent(partStr(types)) + "/" + (scope || "-");
+  function drillHref(topics, types, scope, opt) {
+    const o = opt || {};
+    const base = "#/drill/" + encodeURIComponent(partStr(topics)) + "/" + encodeURIComponent(partStr(types)) + "/" + ((!scope || scope === "all") ? "-" : scope) + "/" + (o.shuffle ? "r" : "-");
+    return o.qid ? base + "/" + encodeURIComponent(o.qid) : base;
   }
   function splitPart(s) {
     if (!s || s === "-") return [];
     return String(s).split(",").map(x => x.trim()).filter(Boolean);
   }
   function parseDrill() {
-    const m = (location.hash || "").match(/^#\/drill\/([^\/]*)\/([^\/]*)\/([^\/]*)/);
-    if (!m) return { topics: [], types: [], scope: "-" };
-    return { topics: splitPart(decodeURIComponent(m[1] || "-")), types: splitPart(decodeURIComponent(m[2] || "-")), scope: m[3] || "-" };
+    const m = (location.hash || "").match(/^#\/drill\/([^\/]*)\/([^\/]*)\/([^\/]*)(?:\/([^\/]*))?(?:\/([^\/]*))?/);
+    if (!m) return { topics: [], types: [], scope: "-", shuffle: false, qid: "" };
+    /* 兼容 #/drill/x/y/r 这种少写一段的写法：第三段是 r 就当「全部范围 + 随机」 */
+    const third = m[3] || "-";
+    const looseRnd = !m[4] && third === "r";
+    return {
+      topics: splitPart(decodeURIComponent(m[1] || "-")),
+      types: splitPart(decodeURIComponent(m[2] || "-")),
+      scope: looseRnd ? "-" : third,
+      shuffle: looseRnd || (m[4] || "") === "r",
+      qid: m[5] ? decodeURIComponent(m[5]) : ""
+    };
   }
   function inAnyScope(q, list) {
     return list.some(t => t === "__none__" ? !q.chapter : ((q.chapter || "") === t || q.topic === t));
@@ -364,6 +376,7 @@
         <div class="sb-main"><b>${n}</b> 题符合条件<span class="muted small">${esc(pickSummary())}</span></div>
         <div class="row" style="gap:8px">
           <button class="line-btn" data-reset>清空选择</button>
+          <button class="line-btn" data-start-rnd ${n ? "" : "disabled"}>随机出题</button>
           <button class="primary-btn" data-start ${n ? "" : "disabled"}>${n ? "开始刷题" : "没有符合条件的题"}</button>
         </div>
       </div>
@@ -385,14 +398,25 @@
     if (rs) rs.onclick = () => { P.pick = { topics: [], types: [], scope: "all" }; render(); };
     const st = $("[data-start]");
     if (st) st.onclick = () => { location.hash = drillHref(P.pick.topics, P.pick.types, P.pick.scope); render(); };
+    const sr = $("[data-start-rnd]");
+    if (sr) sr.onclick = () => { location.hash = drillHref(P.pick.topics, P.pick.types, P.pick.scope, { shuffle: true }); render(); };
   }
 
   function viewDrill() {
     const d = parseDrill();
-    const key = d.topics.join(",") + "|" + d.types.join(",") + "|" + d.scope;
+    const key = d.topics.join(",") + "|" + d.types.join(",") + "|" + d.scope + "|" + (d.shuffle ? "r" : "s");
+    P.shuffle = d.shuffle;
     if (P.key !== key) {
-      P.key = key; P.idx = 0; P.revealed = {}; P.revSub = {}; P.sel = {}; P.sub = {};
-      P.list = shuffle(poolOf(d.topics, d.types, d.scope).slice());
+      P.key = key; P.idx = 0; P.revealed = {}; P.revSub = {}; P.sel = {}; P.sub = {}; P.gotoQ = "";
+      const base = poolOf(d.topics, d.types, d.scope).slice();
+      // 随机只打乱题目顺序；复合大题整道题在列表里只占一格，翻到它时五个小问照常连着做
+      P.list = d.shuffle ? shuffle(base) : base;
+    }
+    /* 从笔记本点进来：直接定位到这道题 */
+    if (d.qid && P.gotoQ !== d.qid) {
+      const i = P.list.findIndex(x => x.id === d.qid);
+      if (i >= 0) P.idx = i;
+      P.gotoQ = d.qid;
     }
     const pool = poolOf(d.topics, d.types, d.scope);
     const crumb = (function () {
@@ -410,6 +434,7 @@
       <a class="back" href="#/practice">‹ 目录</a>
       <span class="crumb">${esc(crumb)}</span>
       <span class="spacer"></span>
+      <button class="text-btn ${d.shuffle ? "on" : ""}" data-rnd>${d.shuffle ? "✓ 随机出题" : "随机出题"}</button>
       <button class="text-btn ${P.peek ? "on" : ""}" data-peek>${P.peek ? "✓ 背题模式" : "背题模式"}</button>
     </div>`;
 
@@ -516,6 +541,25 @@
     }
 
     const fav = !!DB.fav[q.id];
+    const qn = (DB.qnotes || {})[q.id];
+    /* 三态：没点过就按有没有内容决定，点开/收起后听用户的 */
+    const noteShown = P.noteOpen[q.id] === undefined
+      ? !!(qn && qn.body && qn.body.trim())
+      : !!P.noteOpen[q.id];
+    const noteBox = noteShown
+      ? `<div class="qnote">
+          <div class="qnote-h">这道题的笔记
+            <span class="muted small">${isComplex(q) ? "整道大题共用一条，小问可写在一起" : "哪里不清晰就记下来"} · 自动保存到本机</span>
+          </div>
+          <textarea class="qnote-input" id="qnoteInput" placeholder="例如：这条 SQL 的 GROUP BY 为什么必须带上分组的列……">${esc((qn && qn.body) || "")}</textarea>
+          <div class="row" style="gap:10px;margin-top:6px">
+            <span class="muted small" id="qnoteSaved">${qn && qn.t ? "已保存 · " + fmtDate(qn.t) : "还没写内容"}</span>
+            <span class="spacer"></span>
+            ${qn ? `<button class="line-btn" data-qnotedel="1">清空这条</button>` : ""}
+            <button class="line-btn" data-qnoteclose="1">收起</button>
+          </div>
+        </div>`
+      : "";
     const skip = `<div class="skip-row">${revealed ? "" : `<button class="link-btn" data-next="1">↓ 不会，先跳过</button>`}</div>`;
     const card = `<div class="qcard drill-card">
       <div class="qhead">
@@ -525,13 +569,17 @@
           <span class="crumb2">${esc(CNAME[q.chapter] || "")}${TNAME[q.topic] ? " · " + esc(TNAME[q.topic]) : ""}</span>
           ${DB.rec[q.id] ? (DB.rec[q.id].c === 1 ? `<span class="tag green">做过 · 对</span>` : `<span class="tag red">做过 · 错</span>`) : ""}
         </div>
-        <button class="text-btn ${fav ? "on" : ""}" data-fav>${fav ? "★ 已收藏" : "☆ 收藏"}</button>
+        <div class="row" style="gap:6px">
+          <button class="text-btn ${qn ? "on" : ""}" data-qnote>${qn ? "✎ 已记笔记" : "✎ 记笔记"}</button>
+          <button class="text-btn ${fav ? "on" : ""}" data-fav>${fav ? "★ 已收藏" : "☆ 收藏"}</button>
+        </div>
       </div>
       <div class="qbody">
         ${stemBlock}
         ${bodyHtml}
         ${skip}
         ${fb}
+        ${noteBox}
       </div>
       <div class="drill-foot">
         <button class="line-btn" data-prev="1" ${P.idx === 0 ? "disabled" : ""}>上一题</button>
@@ -548,6 +596,12 @@
     $$("[data-next]").forEach(b => b.onclick = () => { if (P.idx < P.list.length - 1) { P.idx++; render(); } });
     const pk = $("[data-peek]");
     if (pk) pk.onclick = () => { P.peek = !P.peek; render(); };
+    const rd = $("[data-rnd]");
+    if (rd) rd.onclick = () => {
+      const d = parseDrill();
+      location.hash = drillHref(d.topics, d.types, d.scope, { shuffle: !d.shuffle });
+      P.key = ""; render();
+    };
 
     const q = P.list[P.idx];
     if (!q) return;
@@ -621,6 +675,31 @@
       if (DB.fav[q.id]) delete DB.fav[q.id]; else DB.fav[q.id] = 1;
       saveDB(); render();
     };
+
+    /* 这道题的笔记 */
+    const qbtn = $("[data-qnote]");
+    if (qbtn) qbtn.onclick = () => { P.noteOpen[q.id] = !(P.noteOpen[q.id] === undefined ? !!(DB.qnotes[q.id] && DB.qnotes[q.id].body && DB.qnotes[q.id].body.trim()) : P.noteOpen[q.id]); render(); };
+    const qi = $("#qnoteInput");
+    if (qi) {
+      qi.oninput = () => {
+        const cur = DB.qnotes[q.id] = DB.qnotes[q.id] || { t: 0, body: "" };
+        cur.body = qi.value; cur.t = Date.now();
+        saveDB();
+        const s = $("#qnoteSaved");
+        if (s) s.textContent = "已保存 · " + fmtDate(cur.t);
+        const hb = $("[data-qnote]");
+        if (hb && cur.body.trim()) { hb.textContent = "✎ 已记笔记"; hb.classList.add("on"); }
+      };
+      qi.focus();
+    }
+    const qdel = $("[data-qnotedel]");
+    if (qdel) qdel.onclick = () => {
+      askConfirm("清空这道题的笔记？", () => {
+        delete DB.qnotes[q.id]; saveDB(); P.noteOpen[q.id] = false; render();
+      }, "清空", "只影响这一题，笔记页里也会一起消失。");
+    };
+    const qclose = $("[data-qnoteclose]");
+    if (qclose) qclose.onclick = () => { P.noteOpen[q.id] = false; render(); };
   }
 
   function recordAnswer(q, user) {
@@ -637,12 +716,32 @@
     const cur = m ? (DB.notes || []).find(n => n.id === m[1]) : null;
     return cur ? viewNoteEdit(cur) : viewNoteList();
   }
+  function qLabel(q) {
+    const stem = String(q.stem || "").replace(/\{\{img\}\}/g, "").replace(/\s+/g, " ").trim();
+    const t = q.title ? q.title : stem.slice(0, 46) + (stem.length > 46 ? "…" : "");
+    return t || typeName(q.type);
+  }
   function viewNoteList() {
     const list = (DB.notes || []).slice().sort((a, b) => (b.t || 0) - (a.t || 0));
+    const qn = Object.keys(DB.qnotes || {})
+      .map(id => ({ id, t: DB.qnotes[id].t || 0, body: String(DB.qnotes[id].body || "") }))
+      .filter(x => x.body.trim() && IDX[x.id])
+      .sort((a, b) => b.t - a.t);
+    const qnBlock = qn.length ? `<div class="note-sec">题目笔记 <span class="muted small">${qn.length} 条 · 点开直接回到那道题</span></div>
+      <div class="note-grid">${qn.map(x => {
+      const q = IDX[x.id];
+      return `<a class="note-card qnote-card" href="${drillHref([], [], "-", { qid: x.id })}">
+          <b>${esc(qLabel(q))}</b>
+          <p>${esc(x.body.slice(0, 180))}</p>
+          <span class="muted small">${esc(typeName(q.type))}${q.source ? " · " + esc(q.source[0]) : ""} · ${fmtDate(x.t)}</span>
+        </a>`;
+    }).join("")}</div>` : "";
     return `<div class="note-top">
-        <h2>笔记本 <span class="muted small">${list.length} 篇 · 只存在本机浏览器</span></h2>
-        <button class="primary-btn" data-newnote>+ 新建笔记</button>
+        <h2>笔记本 <span class="muted small">${qn.length} 条题目笔记 · ${list.length} 篇随手记 · 只存在本机浏览器</span></h2>
+        <button class="primary-btn" data-newnote>+ 新建随手记</button>
       </div>
+      ${qnBlock}
+      <div class="note-sec">随手记 <span class="muted small">不挂在具体题目上的独立笔记</span></div>
       ${list.length ? `<div class="note-grid">${list.map(n => {
       const body = String(n.body || "");
       return `<a class="note-card" href="#/notes/${n.id}">
@@ -650,7 +749,7 @@
           <p>${esc(body.slice(0, 150) || "（还没写内容）")}</p>
           <span class="muted small">${fmtDate(n.t || Date.now())}${body.length > 150 ? " · 共 " + body.length + " 字" : ""}</span>
         </a>`;
-    }).join("")}</div>` : `<div class="card pad empty-state"><b>还没有笔记</b>点右上角「+ 新建笔记」，随手记语法、易错点、自己的总结</div>`}`;
+    }).join("")}</div>` : `<div class="card pad empty-state"><b>还没有随手记</b>刷题时在题目右上角点「✎ 记笔记」，笔记会自动汇总到上面；整段的语法总结可以点右上角新建随手记</div>`}`;
   }
   function viewNoteEdit(n) {
     return `<div class="drill-top">
@@ -793,7 +892,7 @@
     const b = $("#resetAll");
     if (b) b.onclick = () => {
       askConfirm("清空全部记录？", () => {
-        DB = { v: 1, rec: {}, fav: {}, notes: [] };
+        DB = { v: 1, rec: {}, fav: {}, notes: [], qnotes: {} };
         saveDB(); render();
       }, "清空", "答题记录、错题本、笔记都会删除，且不可恢复。");
     };

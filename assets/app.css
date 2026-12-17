@@ -381,3 +381,11 @@ hr.sep{border:none;border-top:1px solid var(--line);margin:18px 0}
 .note-title:focus{border-color:var(--brand)}
 .note-body{width:100%;min-height:320px;border:none;outline:none;resize:vertical;font-size:15.5px;line-height:1.95;padding:16px 2px;font-family:inherit;color:var(--ink);background:none}
 .note-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px dashed var(--line);padding-top:12px}
+/* ---- 题目笔记 ---- */
+.qnote{margin-top:16px;border:1px solid #f2d9a8;background:#fffdf6;border-radius:14px;padding:12px 14px}
+.qnote-h{font-size:13.5px;font-weight:700;color:#8a5b00;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.qnote-input{width:100%;min-height:96px;border:1px solid #efdcb6;border-radius:10px;background:#fff;padding:10px 12px;font-size:14.5px;line-height:1.85;resize:vertical;outline:none;font-family:inherit;color:var(--ink)}
+.qnote-input:focus{border-color:#e0b559;box-shadow:0 0 0 3px rgba(224,181,89,.15)}
+.note-sec{display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:700;margin:22px 2px 12px}
+.note-sec:first-of-type{margin-top:6px}
+.qnote-card{border-left:3px solid #e0b559}
