@@ -15,6 +15,10 @@
   const CUR = BANK[SUBJ], CHC = CHAPTERS[SUBJ];   // 当前科目的题库 / 板块表
   const subjName = ((window.SUBJECTS || []).find(s => s.id === SUBJ) || {}).name || SUBJ;
   const SUBJECTS = window.SUBJECTS || [];
+  /* 跳到指定科目的某个 hash 路由；同科目内只改 hash，跨科目带上 ?subj= */
+  function subjUrl(id, hash) {
+    return "index.html?subj=" + encodeURIComponent(id) + (hash || "#/");
+  }
   const CH = {}, PT = {}, CNAME = {}, TNAME = {}, TDESC = {}, PCH = {};
   CHC.forEach(c => {
     CH[c.id] = c; CNAME[c.id] = c.name;
@@ -215,7 +219,7 @@
     const subs = SUBJECTS.map(s => {
       if (s.status === "ready") {
         const total = (BANK[s.id] || []).length || s.total;
-        return `<a class="subject ready" href="#/practice">
+        return `<a class="subject ready" href="${subjUrl(s.id, '#/practice')}">
           <span class="cnt">${total} 题</span>
           <h3>${esc(s.name)}</h3>
           <p>${esc(s.desc)}</p>
@@ -371,7 +375,7 @@
     return `<div class="cat">
       <div class="cat-head">
         <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
-          <h2 style="margin:0;font-size:20px">MySQL 数据库</h2>
+          <h2 style="margin:0;font-size:20px">${esc(subjName)}</h2>
           <span class="muted small">${total} 题 · ${CHC.length} 个板块 · ${POINT_N} 个考点</span>
         </div>
         <div class="progress" style="margin-top:14px"><i style="width:${pct}%"></i></div>

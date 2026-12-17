@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>码题 · 计算机专业刷题站</title>
 <meta name="description" content="面向计算机专业的在线刷题站：MySQL 数据库题库，支持刷题、错题本与笔记。">
-<link rel="stylesheet" href="assets/app.css?v=20261217z">
+<link rel="stylesheet" href="assets/app.css?v=20261217g">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
 </head>
 <body>
@@ -34,20 +34,31 @@
 <div class="modal" id="aboutModal" hidden>
   <div class="modal-card">
     <h3>关于本站</h3>
-    <p><b>是什么：</b>面向计算机专业学生的自测刷题站。目前上线「MySQL / 数据库」科目：87 道题（农大期末卷 54 题 + NCRE 二级样题 33 题），按 11 个知识板块、46 个考点和 6 种题型归类（同一大题的多小问合并为一道「复合题」，一小问一页），后续持续补充；其余科目正在筹备。</p>
+    <p><b>是什么：</b>面向计算机专业学生的自测刷题站。目前上线「MySQL / 数据库」（351 题）与「计算机导论」（192 题，含单选、判断、填空、名词解释、计算与论述复合题）两个科目；同一大题的多小问合并为一道「复合题」，一小问一页。其余科目正在筹备。</p>
     <p><b>怎么刷：</b>「刷题」先在目录页勾选题型、章节考点和练习状态，点「开始刷题」再进入答题界面，边做边看答案；参考答案可以展开也可以收起，复合题一小问一页、各看各的答案。</p>
     <p><b>题型与判分：</b>单选、多选、判断、填空自动判分；复合题一小问一页、按小问逐个填写；简答等主观题对照答案自评（会 / 半会 / 不会）。</p>
     <p><b>笔记本：</b>刷题时每道题右上角都能「✎ 记笔记」，写完自动汇总到笔记本页，点开就能跳回那道题；另有不挂题目的「随手记」。全部只存在你自己浏览器里。</p>
     <p><b>数据在哪：</b>答题进度、错题本、笔记都存在你自己浏览器的本地存储里，换设备或清缓存会丢失，不会上传到任何服务器。</p>
-    <p><b>来源说明：</b>题库取自公开的课程期末试卷、全国计算机等级考试样题、开放大学期末题库及出版社配套习题，按 11 个知识板块、46 个考点与题型重新归类整理，每题标注可追溯的出处；无法确认出处的题目不标来源，作为平台自编题使用。如涉及版权问题请联系删除。</p>
+    <p><b>来源说明：</b>题库取自公开的课程期末试卷、全国计算机等级考试样题、开放大学期末题库及出版社配套习题，按各科目知识板块、考点与题型重新归类整理，每题标注可追溯的出处；无法确认出处的题目不标来源，作为平台自编题使用。如涉及版权问题请联系删除。</p>
     <button class="primary-btn" id="closeAbout">知道了</button>
   </div>
 </div>
 
-<script src="data/mysql/questions.js?v=20261217z"></script>
-<script src="data/mysql/topics.js?v=20261217z"></script>
-<script>window.QB_SUBJECT = "mysql";</script>
-<script src="data/subjects.js?v=20261217z"></script>
-<script src="assets/app.js?v=20261217z"></script>
+<script>
+/* 按 ?subj= 参数加载对应科目的题库与目录；默认 mysql。
+   新增科目时在 valid 里登记 id 即可，其余逻辑不用改。 */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var valid = { mysql: 1, intro: 1 };
+  var subj = q.get("subj") || "mysql";
+  if (!valid[subj]) subj = "mysql";
+  window.QB_SUBJECT = subj;
+  var V = "20261217g";
+  document.write('<script src="data/' + subj + '/questions.js?v=' + V + '"><\/script>');
+  document.write('<script src="data/' + subj + '/topics.js?v=' + V + '"><\/script>');
+  document.write('<script src="data/subjects.js?v=' + V + '"><\/script>');
+})();
+</script>
+<script src="assets/app.js?v=20261217g"></script>
 </body>
 </html>
