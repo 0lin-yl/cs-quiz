@@ -11,49 +11,49 @@ window.CHAPTERS_MYSQL = [
   {
   id: "C01",
   name: "数据库系统概述",
-  total: 49,
+  total: 77,
   points: [
-    { id: "C01-1", name: "数据、数据库与数据库系统", desc: "数据与信息、数据库、数据库系统的含义", total: 12 },
-    { id: "C01-2", name: "数据库系统的组成与 DBMS 的功能", desc: "数据库系统的组成、DBMS 的主要功能、数据库技术特点", total: 6 },
+    { id: "C01-1", name: "数据、数据库与数据库系统", desc: "数据与信息、数据库、数据库系统的含义", total: 30 },
+    { id: "C01-2", name: "数据库系统的组成与 DBMS 的功能", desc: "数据库系统的组成、DBMS 的主要功能、数据库技术特点", total: 10 },
     { id: "C01-3", name: "数据库系统的用户与 DBA", desc: "最终用户、应用程序员、DBA 的职责", total: 0 },
     { id: "C01-4", name: "数据管理技术的发展阶段", desc: "人工管理、文件系统、数据库系统", total: 1 },
-    { id: "C01-5", name: "三级模式与二级映像", desc: "外模式/模式/内模式、两级映像、数据独立性", total: 5 },
+    { id: "C01-5", name: "三级模式与二级映像", desc: "外模式/模式/内模式、两级映像、数据独立性", total: 10 },
     { id: "C01-6", name: "数据库新技术", desc: "分布式、并行、面向对象、多媒体、数据仓库与数据挖掘、NoSQL", total: 10 },
-    { id: "C01-7", name: "MySQL 体系结构与其他数据库产品", desc: "存储引擎、字符集、SQL Server 等产品的常见特性", total: 15 }
+    { id: "C01-7", name: "MySQL 体系结构与其他数据库产品", desc: "存储引擎、字符集、SQL Server 等产品的常见特性", total: 16 }
   ]
   },
   {
   id: "C02",
   name: "SQL 语言：数据定义与维护",
-  total: 26,
+  total: 27,
   points: [
     { id: "C02-1", name: "数据库与表的创建、修改、删除", desc: "CREATE/ALTER/DROP DATABASE 与 TABLE", total: 10 },
-    { id: "C02-2", name: "数据类型与表的约束", desc: "非空、主键、唯一、默认、外键、自增", total: 13 },
+    { id: "C02-2", name: "数据类型与表的约束", desc: "非空、主键、唯一、默认、外键、自增", total: 14 },
     { id: "C02-3", name: "插入、更新、删除数据", desc: "INSERT/UPDATE/DELETE/TRUNCATE", total: 3 }
   ]
   },
   {
   id: "C03",
   name: "数据查询",
-  total: 15,
+  total: 17,
   points: [
     { id: "C03-1", name: "基本查询", desc: "SELECT 列与表达式、DISTINCT、LIMIT", total: 2 },
     { id: "C03-2", name: "条件查询与排序", desc: "WHERE、BETWEEN、IN、LIKE、NULL 判断、ORDER BY", total: 4 },
     { id: "C03-3", name: "聚合函数与分组查询", desc: "SUM/AVG/COUNT/MAX/MIN、GROUP BY、HAVING", total: 4 },
-    { id: "C03-4", name: "连接查询", desc: "内连接、外连接、自然连接、自连接", total: 3 },
+    { id: "C03-4", name: "连接查询", desc: "内连接、外连接、自然连接、自连接", total: 5 },
     { id: "C03-5", name: "子查询与合并查询", desc: "IN、EXISTS、ANY/ALL、UNION", total: 2 }
   ]
   },
   {
   id: "C04",
   name: "关系模型与关系代数",
-  total: 15,
+  total: 40,
   points: [
-    { id: "C04-1", name: "关系模型基本概念", desc: "关系、元组、属性、域、键、关系的性质", total: 3 },
+    { id: "C04-1", name: "关系模型基本概念", desc: "关系、元组、属性、域、键、关系的性质", total: 19 },
     { id: "C04-2", name: "数据模型三要素与层次网状模型", desc: "数据结构、数据操作、完整性约束", total: 4 },
-    { id: "C04-3", name: "关系代数基本运算", desc: "选择、投影、并、差、笛卡尔积", total: 4 },
+    { id: "C04-3", name: "关系代数基本运算", desc: "选择、投影、并、差、笛卡尔积", total: 12 },
     { id: "C04-4", name: "关系代数组合运算", desc: "交、连接、除、关系代数表达式", total: 1 },
-    { id: "C04-5", name: "关系的完整性", desc: "实体完整性、参照完整性、用户定义完整性", total: 3 }
+    { id: "C04-5", name: "关系的完整性", desc: "实体完整性、参照完整性、用户定义完整性", total: 4 }
   ]
   },
   {
@@ -112,10 +112,10 @@ window.CHAPTERS_MYSQL = [
   {
   id: "C10",
   name: "数据库设计",
-  total: 18,
+  total: 20,
   points: [
     { id: "C10-1", name: "设计过程与需求分析", desc: "设计步骤、数据流图、数据字典", total: 5 },
-    { id: "C10-2", name: "E-R 模型与概念设计", desc: "实体、属性、联系、局部与全局 E-R 图", total: 4 },
+    { id: "C10-2", name: "E-R 模型与概念设计", desc: "实体、属性、联系、局部与全局 E-R 图", total: 6 },
     { id: "C10-3", name: "E-R 图转换为关系模式", desc: "转换规则、逻辑结构设计", total: 5 },
     { id: "C10-4", name: "物理设计与实施维护", desc: "存取方法、实施、运行维护", total: 4 }
   ]
@@ -123,11 +123,11 @@ window.CHAPTERS_MYSQL = [
   {
   id: "C11",
   name: "规范化理论",
-  total: 11,
+  total: 25,
   points: [
-    { id: "C11-1", name: "函数依赖与最小依赖集", desc: "完全/部分/传递函数依赖、最小覆盖", total: 2 },
-    { id: "C11-2", name: "候选键与属性闭包", desc: "求候选键、属性集闭包", total: 1 },
-    { id: "C11-3", name: "范式与规范化", desc: "1NF/2NF/3NF/BCNF、多值依赖与 4NF", total: 6 },
+    { id: "C11-1", name: "函数依赖与最小依赖集", desc: "完全/部分/传递函数依赖、最小覆盖", total: 5 },
+    { id: "C11-2", name: "候选键与属性闭包", desc: "求候选键、属性集闭包", total: 5 },
+    { id: "C11-3", name: "范式与规范化", desc: "1NF/2NF/3NF/BCNF、多值依赖与 4NF", total: 13 },
     { id: "C11-4", name: "模式分解与规范化总结", desc: "无损连接、保持函数依赖的分解", total: 2 }
   ]
   }
