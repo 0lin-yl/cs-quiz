@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    码题 · MySQL 题库（共 153 题）
    ------------------------------------------------------------
    每道题的字段：
@@ -2185,4 +2185,860 @@ window.QB_MYSQL = [
     source: ["全国计算机等级考试", "NCRE 四级数据库原理 样题"]
   },
 
+
+  /* ===================== 十二、国家开放大学 2024 春 数据库运维 期末试题（共 27 题，OCR 转写） ===================== */
+  {
+    id: "ca0158",
+    type: "single",
+    stem: "MySQL 数据库运维中系统高可用性，其中年度可服务时间比例“5 个 9”，其年度停机时间大约为（　）。",
+    options: [
+      { k: "A", t: "87.6h" },
+      { k: "B", t: "8.8h" },
+      { k: "C", t: "5min" },
+      { k: "D", t: "<1min" }
+    ],
+    answer: "C",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0159",
+    type: "single",
+    stem: "MySQL 数据库中创建表并指定 MyISAM 存储引擎的语句是（　）。",
+    options: [
+      { k: "A", t: "Create table t_myisam(id int(10) auto_increment, name varchar(10), age int(3), primary key (id));" },
+      { k: "B", t: "Create table t_myisam(id int(10) auto_increment, name varchar(10), age int(3), primary key (id)) set engine = MyISAM;" },
+      { k: "C", t: "Create table t_myisam(id int(10) auto_increment, name varchar(10), age int(3), primary key (id)), MyISAM;" },
+      { k: "D", t: "Create table t_myisam(id int(10) auto_increment, name varchar(10), age int(3), primary key (id)) engine = MyISAM;" }
+    ],
+    answer: "D",
+    chapter: "C02",
+    topic: "C02-1",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0160",
+    type: "single",
+    stem: "SQL 模式（sql_mode）这个设置可以接受多种选项来改变服务器行为，不允许置换存储引擎的选项值是（　）。",
+    options: [
+      { k: "A", t: "NO_AUTO_CREATE_USER" },
+      { k: "B", t: "STRICT_TABLES" },
+      { k: "C", t: "NO_ENGINE_SUBSTITUTION" },
+      { k: "D", t: "ONLY_FULL_GROUP_BY" }
+    ],
+    answer: "C",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0161",
+    type: "single",
+    stem: "语句 DELETE FROM stu 表明（　）。",
+    options: [
+      { k: "A", t: "删除 stu 表中的全部记录" },
+      { k: "B", t: "删除基本表 stu" },
+      { k: "C", t: "删除基本表 stu 中的列" },
+      { k: "D", t: "删除基本表 stu 中的部分行" }
+    ],
+    answer: "A",
+    chapter: "C02",
+    topic: "C02-3",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0162",
+    type: "single",
+    stem: "关于索引正确的说法是（　）。",
+    options: [
+      { k: "A", t: "使用索引可以提高数据查询速度和数据更新速度" },
+      { k: "B", t: "使用索引可以提高数据查询速度，但会降低数据更新速度" },
+      { k: "C", t: "使用索引可以提高数据查询速度，对数据更新没有影响" },
+      { k: "D", t: "使用索引对数据查询速度和数据更新速度都没有影响" }
+    ],
+    answer: "B",
+    chapter: "C06",
+    topic: "C06-2",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0163",
+    type: "single",
+    stem: "存储用户密码的 MD5 哈希值，一般使用的数据类型是（　）。",
+    options: [
+      { k: "A", t: "CHAR" },
+      { k: "B", t: "VARCHAR" },
+      { k: "C", t: "TEXT" },
+      { k: "D", t: "BLOB" }
+    ],
+    answer: "A",
+    chapter: "C02",
+    topic: "C02-2",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0164",
+    type: "single",
+    stem: "在 MySQL 的授权表中，记录各个账号在各个数据库上操作权限的权限表是（　）。",
+    options: [
+      { k: "A", t: "host 权限表" },
+      { k: "B", t: "table_priv 权限表" },
+      { k: "C", t: "db 权限表" },
+      { k: "D", t: "user 权限表" }
+    ],
+    answer: "C",
+    chapter: "C08",
+    topic: "C08-3",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0165",
+    type: "single",
+    stem: "MySQL 服务器安装时，下列说法正确的是（　）。",
+    options: [
+      { k: "A", t: "数据库内容为空" },
+      { k: "B", t: "MySQL 建立一个名为 mysql 的数据库" },
+      { k: "C", t: "MySQL 建立一个名为 mysql 的数据库和一个名为 test 的数据库" },
+      { k: "D", t: "MySQL 建立一个名为 test 的数据库" }
+    ],
+    answer: "C",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0166",
+    type: "single",
+    stem: "关于限制 MySQL 账户资源次数，表示限定同时段内该用户账户连接到 MySQL 服务器的最大并发连接数的是（　）。",
+    options: [
+      { k: "A", t: "max_questions" },
+      { k: "B", t: "max_update" },
+      { k: "C", t: "max_updates" },
+      { k: "D", t: "max_user_connections" }
+    ],
+    answer: "D",
+    chapter: "C08",
+    topic: "C08-2",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0167",
+    type: "single",
+    stem: "下列哪些语句对主键的说明正确？（　）",
+    options: [
+      { k: "A", t: "主键可重复" },
+      { k: "B", t: "主键不唯一" },
+      { k: "C", t: "在数据表中的唯一索引" },
+      { k: "D", t: "主键用 foreign key 修饰" }
+    ],
+    answer: "C",
+    chapter: "C02",
+    topic: "C02-2",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0168",
+    type: "single",
+    stem: "MySQL 中查询系统变量的命令是（　）。",
+    options: [
+      { k: "A", t: "show variables" },
+      { k: "B", t: "show variable" },
+      { k: "C", t: "check variables" },
+      { k: "D", t: "check variable" }
+    ],
+    answer: "A",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0169",
+    type: "single",
+    stem: "使用命令 select into outfile 将数据库 employees 中的数据表 departments 中的数据导出到 D 盘下的 tmp.txt 文件中的命令是（　）。",
+    options: [
+      { k: "A", t: "SELECT employees.departments INTO OUTFILE \"D:/tmp.txt\"" },
+      { k: "B", t: "SELECT * FROM employees.departments INTO OUTFILE \"D:/tmp.txt\"" },
+      { k: "C", t: "SELECT employees.departments INTO OUTFILE \"D:\\tmp.txt\"" },
+      { k: "D", t: "SELECT * FROM employees.departments INTO OUTFILE \"D:\\tmp.txt\"" }
+    ],
+    answer: "B",
+    chapter: "C03",
+    topic: "C03-1",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0170",
+    type: "single",
+    stem: "以下哪个数据库保存所有的临时表和临时存储过程？（　）",
+    options: [
+      { k: "A", t: "tempdb 数据库" },
+      { k: "B", t: "master 数据库" },
+      { k: "C", t: "model 数据库" },
+      { k: "D", t: "msdb 数据库" }
+    ],
+    answer: "A",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0171",
+    type: "single",
+    stem: "MySQL 支持以下哪种情况的子查询优化？（　）",
+    options: [
+      { k: "A", t: "简单 SELECT 查询中的子查询" },
+      { k: "B", t: "带有 GROUP BY、HAVING、聚集函数" },
+      { k: "C", t: "使用 ORDER BY 中带有 LIMIT" },
+      { k: "D", t: "内表、外表的个数超过 MySQL 支持的最大表的连接数" }
+    ],
+    answer: "A",
+    chapter: "C06",
+    topic: "C06-3",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0172",
+    type: "single",
+    stem: "下列关于复制过滤描述正确的是（　）。",
+    options: [
+      { k: "A", t: "复制过滤就是对用于复制的数据进行过滤，允许复制服务器上的全部数据" },
+      { k: "B", t: "过滤方式包括在主数据库上过滤记录到中继日志中的事件" },
+      { k: "C", t: "过滤方式包括在从数据库上过滤记录到二进制日志中的事件" },
+      { k: "D", t: "在主数据库上可以使用选项 binlog_do_db 来控制过滤" }
+    ],
+    answer: "D",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 2,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0173",
+    type: "multiple",
+    stem: "数据库系统运维内容包括数据库备份与恢复，其中数据库备份分级包括（　）。",
+    options: [
+      { k: "A", t: "本地备份" },
+      { k: "B", t: "异地备份" },
+      { k: "C", t: "同步备份" },
+      { k: "D", t: "实时备份" }
+    ],
+    answer: "ABCD",
+    chapter: "C09",
+    topic: "C09-2",
+    diff: 3,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0174",
+    type: "multiple",
+    stem: "在数据库中事务的 ACID 原则中，包含下列哪些内容？（　）",
+    options: [
+      { k: "A", t: "原子性" },
+      { k: "B", t: "一致性" },
+      { k: "C", t: "隔离性" },
+      { k: "D", t: "持久性" }
+    ],
+    answer: "ABCD",
+    chapter: "C07",
+    topic: "C07-1",
+    diff: 3,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0175",
+    type: "multiple",
+    stem: "MySQL 中，关于各类日志文件叙述正确的是（　）。",
+    options: [
+      { k: "A", t: "二进制日志会以二进制的形式记录数据库的各种操作，并记录查询语句" },
+      { k: "B", t: "错误日志会记录 MySQL 服务器启动、关闭和运行时出错等信息" },
+      { k: "C", t: "慢查询日志记录执行时间超过指定时间的各种操作，通过工具分析慢查询日志可以定位 MySQL 服务器性能瓶颈所在" },
+      { k: "D", t: "通用查询日志记录 MySQL 服务器的启动和关闭信息、客户端的连接信息、更新数据记录 SQL 语句和查询数据记录 SQL 语句" }
+    ],
+    answer: "BCD",
+    chapter: "C09",
+    topic: "C09-1",
+    diff: 3,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0176",
+    type: "multiple",
+    stem: "外键定义中 ON DELETE 与 ON UPDATE 有几种设置（　）。",
+    options: [
+      { k: "A", t: "CASCADE" },
+      { k: "B", t: "NO ACTION" },
+      { k: "C", t: "RESTRICT" },
+      { k: "D", t: "SET NULL" }
+    ],
+    answer: "ABCD",
+    chapter: "C02",
+    topic: "C02-2",
+    diff: 3,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0177",
+    type: "multiple",
+    stem: "创建数据库时，下列哪些类型的长度是可以省略的？（　）",
+    options: [
+      { k: "A", t: "DATE" },
+      { k: "B", t: "CHAR" },
+      { k: "C", t: "TEXT" },
+      { k: "D", t: "INT" }
+    ],
+    answer: "ACD",
+    chapter: "C02",
+    topic: "C02-2",
+    diff: 3,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0178",
+    type: "multiple",
+    stem: "MySQL 中权限的范围可以到数据库或表的权限为（　）。",
+    options: [
+      { k: "A", t: "select" },
+      { k: "B", t: "update" },
+      { k: "C", t: "create" },
+      { k: "D", t: "drop" }
+    ],
+    answer: "CD",
+    chapter: "C08",
+    topic: "C08-3",
+    diff: 3,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0179",
+    type: "multiple",
+    stem: "用户自定义完整性约束包括以下哪几种约束？（　）",
+    options: [
+      { k: "A", t: "元组约束" },
+      { k: "B", t: "关系间约束" },
+      { k: "C", t: "替代键约束" },
+      { k: "D", t: "域约束" }
+    ],
+    answer: "ABD",
+    chapter: "C04",
+    topic: "C04-5",
+    diff: 3,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0180",
+    type: "multiple",
+    stem: "基于拷贝文件的恢复说法正确的是（　）。",
+    options: [
+      { k: "A", t: "在恢复过程中不需要关闭 MySQL 服务器" },
+      { k: "B", t: "进行数据库恢复的 MySQL 服务的版本要与备份的 MySQL 服务的版本保持一致" },
+      { k: "C", t: "恢复过程中需要备份的配置文件与数据文件" },
+      { k: "D", t: "恢复过程中只需要数据文件" }
+    ],
+    answer: "BC",
+    chapter: "C09",
+    topic: "C09-2",
+    diff: 3,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0181",
+    type: "multiple",
+    stem: "以下哪些修改表结构的操作可以通过修改 .frm 文件提升效率？（　）",
+    options: [
+      { k: "A", t: "修改字段的默认值" },
+      { k: "B", t: "修改字段的数据类型" },
+      { k: "C", t: "增加/删除字段的 AUTO_INCREMENT 属性" },
+      { k: "D", t: "增加/删除/修改 ENUM 的常量值" }
+    ],
+    answer: "CD",
+    chapter: "C02",
+    topic: "C02-1",
+    diff: 3,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0182",
+    type: "multiple",
+    stem: "在 MySQL 复制中，复制模式分为哪几种？（　）",
+    options: [
+      { k: "A", t: "基于关键字的复制模式" },
+      { k: "B", t: "基于语句的复制模式" },
+      { k: "C", t: "基于行的复制模式" },
+      { k: "D", t: "混合记录模式" }
+    ],
+    answer: "BCD",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 3,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0183",
+    type: "short",
+    stem: "写出 5 条使用 mysqladmin 命令行工具的语句。",
+    answer: "mysqladmin 工具的使用格式：\nmysqladmin [option] command [command …]\n\n1. 查看服务器的状况：\nmysqladmin -uroot -p status;\n2. 显示服务器所有运行的进程：\nmysqladmin -uroot -p processlist;\n3. 结束进程：\nmysqladmin -uroot -p kill idnum;\n4. 使用安全模式关闭数据库：\nmysqladmin -uroot -p shutdown;\n5. 清空线程缓冲池：\nmysqladmin -uroot -p flush-threads",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 3,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0184",
+    type: "complex",
+    title: "主键唯一性验证",
+    stem: "主键唯一性验证（本题 20 分，5 小问）。先在 student 库中建表，再连续插入几条记录，观察主键的唯一性约束会怎样报错。",
+    subs: [
+      { no: "1", stem: "（1）登入 root 账户并在 student 数据库中创建一个名为 stuinfo 的表，表中字段包括：Stuno、Stuname、Stubir、Stuage。", answer: "mysql -u root -p;\nUSE student;\nCREATE TABLE stuinfo\n(Stuno varchar(10) primary key,\n Stuname varchar(8),\n Stubir datetime,\n Stuage int);" },
+      { no: "2", stem: "（2）向 stuinfo 表中添加一条记录，使得对应字段分别为“2019211001”，“David”，“2002-02-05”，17。", answer: "insert into stuinfo values('2019211001','David','2002-02-05',17);" },
+      { no: "3", stem: "（3）向 stuinfo 表中添加一条记录，使得对应字段分别为“2019211001”，“Tina”，“2002-05-26”，17。", answer: "insert into stuinfo values('2019211001','Tina','2002-5-26',17);\n会显示：ERROR 1142 (42000): INSERT command denied to user 'dbnormal'@'localhost' for table 'stuinfo'" },
+      { no: "4", stem: "（4）向 stuinfo 表中添加一条记录，使得对应字段分别为“2019211002”，“David”，“2002-02-05”，17。", answer: "insert into stuinfo values('2019211002','David','2002-02-05',17);\n（插入成功）" },
+      { no: "5", stem: "（5）向 stuinfo 表中添加一条记录，使得对应字段分别为 null，“David”，“2002-02-05”，17。", answer: "insert into stuinfo values(null,'David','2002-02-05',17);\n访问被拒绝：ERROR 1048 (23000): Column 'stuno' cannot be null" }
+    ],
+    chapter: null,
+    topic: null,
+    diff: 3,
+    source: ["国家开放大学", "2024 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+/* ===================== 十三、国家开放大学 2023 春 数据库运维 期末试题（共 27 题，OCR 转写） ===================== */
+  {
+    id: "ca0185",
+    type: "single",
+    stem: "以下哪个选项是关系数据库中外模式的具体体现()。",
+    options: [
+      { k: "A", t: "索引" },
+      { k: "B", t: "视图" },
+      { k: "C", t: "存储方式" },
+      { k: "D", t: "数据结构" }
+    ],
+    answer: "B",
+    chapter: "C06",
+    topic: "C06-1",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0186",
+    type: "single",
+    stem: "创建用户的命令是（",
+    options: [
+      { k: "A", t: "join user" },
+      { k: "B", t: "create user" },
+      { k: "C", t: "create root" },
+      { k: "D", t: "mysql user" }
+    ],
+    answer: "B",
+    chapter: "C08",
+    topic: "C08-2",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0187",
+    type: "single",
+    stem: "SQL标准中事务的四种隔离级，MySQL数据库的InnoDB存储引擎中默认采用的",
+    options: [
+      { k: "A", t: "未提交读(Read Uncommitted)" },
+      { k: "B", t: "提交读(Read Committed)" },
+      { k: "C", t: "可重复读(Repeatable Read)" },
+      { k: "D", t: "可串行化(Serializable)" }
+    ],
+    answer: "C",
+    chapter: "C07",
+    topic: "C07-2",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0188",
+    type: "single",
+    stem: "MySQL中，使用命令行查看二进制文件（filename.number)的命令是（",
+    options: [
+      { k: "A", t: "SELECT binlog events in filename. number" },
+      { k: "B", t: "SHOW binlog in filename. number" },
+      { k: "C", t: "SELECT binlog in filename. number" },
+      { k: "D", t: "SHOW binlog events in filename. number" }
+    ],
+    answer: "D",
+    chapter: "C09",
+    topic: "C09-1",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0189",
+    type: "single",
+    stem: "MySQL关于表的存储引擎叙述正确的是(",
+    options: [
+      { k: "A", t: "主机和从机可以是不同类型的存储引擎表" },
+      { k: "B", t: "同一数据库中不同的表的数据类型必须相同，且保持一致" },
+      { k: "C", t: "一旦表建立时设置存储引擎，后续操作表不能重置新的存储引擎" },
+      { k: "D", t: "MySQL中默认的存储引擎是 MyISAM" }
+    ],
+    answer: "A",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0190",
+    type: "single",
+    stem: "查找数据库中所有的数据表用以下哪一项（",
+    options: [
+      { k: "A", t: "SHOW DATABASE" },
+      { k: "B", t: "SHOW TABLES" },
+      { k: "C", t: "SHOW DATABASES" },
+      { k: "D", t: "SHOW TABLE" }
+    ],
+    answer: "B",
+    chapter: "C02",
+    topic: "C02-1",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0191",
+    type: "single",
+    stem: "关于视图，不正确的说法是（",
+    options: [
+      { k: "A", t: "查询一个视图和查询一个基本表没有什么两样" },
+      { k: "B", t: "视图中并不存在数据" },
+      { k: "C", t: "若一个视图 view_1 由基本表 tl 和 t2 导出,删除 tl 不会对视图 view_1 有影响" },
+      { k: "D", t: "更新视图中的数据,本质上更新的是导出该视图的基本表中的数据" }
+    ],
+    answer: "C",
+    chapter: "C06",
+    topic: "C06-1",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0192",
+    type: "single",
+    stem: "（)是用来存储数据库中数据对象的描述信息和数据库管理系统需要的控制信息。",
+    options: [
+      { k: "A", t: "数据字典" },
+      { k: "B", t: "日志" },
+      { k: "C", t: "主索引" },
+      { k: "D", t: "索引记录" }
+    ],
+    answer: "A",
+    chapter: "C01",
+    topic: "C01-5",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0193",
+    type: "single",
+    stem: "在 MySQL的授权表中，记录各个账号在各个数据库上操作权限的权限表是（).",
+    options: [
+      { k: "A", t: "host 权限表" },
+      { k: "B", t: "table_priv 权限表" },
+      { k: "C", t: "db 权限表" },
+      { k: "D", t: "user 权限表" }
+    ],
+    answer: "C",
+    chapter: "C08",
+    topic: "C08-3",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0194",
+    type: "single",
+    stem: "MySQL主键规则的规则的描述错误的是（",
+    options: [
+      { k: "A", t: "一个或多个主键列对应不同行之间的值可以完全相同" },
+      { k: "B", t: "每个表必须定义个主键" },
+      { k: "C", t: "一个表不能有两个主键" },
+      { k: "D", t: "主键的指定应满足最小化原则" }
+    ],
+    answer: "A",
+    chapter: "C02",
+    topic: "C02-2",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0195",
+    type: "single",
+    stem: "数据库中缓冲区写入磁盘使用的算法是(",
+    options: [
+      { k: "A", t: "FIFO" },
+      { k: "B", t: "LFU" },
+      { k: "C", t: "ARC" },
+      { k: "D", t: "LRU" }
+    ],
+    answer: "D",
+    chapter: "C06",
+    topic: "C06-3",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0196",
+    type: "single",
+    stem: "MySQL中，可以用于备份数据库的命令是(",
+    options: [
+      { k: "A", t: "mysqlimport" },
+      { k: "B", t: "1mysqldump" },
+      { k: "C", t: "mysql" },
+      { k: "D", t: "copy" }
+    ],
+    answer: "B",
+    chapter: "C09",
+    topic: "C09-2",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0197",
+    type: "single",
+    stem: "以下关于数据库性能监视，错误的说法是（",
+    options: [
+      { k: "A", t: "数据库性能监视不仅要监视MySQL当前的状态，还需监视OS的状态" },
+      { k: "B", t: "Nagios 可以监视操作系统的状态" },
+      { k: "C", t: "监视工具可以分为非交互性和交互性" },
+      { k: "D", t: "Innotop 和 MyTop 属于非交互性监视工具" }
+    ],
+    answer: "A",
+    chapter: "C06",
+    topic: "C06-3",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0198",
+    type: "single",
+    stem: "有时为了数据统计的方便会建立（)来加速辅助统计量的计算工作。",
+    options: [
+      { k: "A", t: "影子表" },
+      { k: "B", t: "临时表" },
+      { k: "C", t: "汇总表" },
+      { k: "D", t: "系统变量表" }
+    ],
+    answer: "C",
+    chapter: "C03",
+    topic: "C03-3",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0199",
+    type: "single",
+    stem: "查看复制线程的语句是（",
+    options: [
+      { k: "A", t: "SHOW PROCESSLIST" },
+      { k: "B", t: "SHOW PROCESS" },
+      { k: "C", t: "SHOW SLAVE STATUS" },
+      { k: "D", t: "上述都不是" }
+    ],
+    answer: "A",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 2,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0200",
+    type: "multiple",
+    stem: "以下属于数据库系统运维的主要内容的是（",
+    options: [
+      { k: "A", t: "数据库安装与配置" },
+      { k: "B", t: "数据库安全性管理" },
+      { k: "C", t: "数据库备份与恢复" },
+      { k: "D", t: "预防性巡检" }
+    ],
+    answer: "ABCD",
+    chapter: "C10",
+    topic: "C10-4",
+    diff: 3,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0201",
+    type: "multiple",
+    stem: "在 MySQL数据库中，数据库文件的扩展名包括(",
+    options: [
+      { k: "A", t: ".exe" },
+      { k: "B", t: ". myi" },
+      { k: "C", t: ".ibd" },
+      { k: "D", t: ".frm" }
+    ],
+    answer: "BCD",
+    chapter: "C02",
+    topic: "C02-1",
+    diff: 3,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0202",
+    type: "multiple",
+    stem: "MySQL中,对二进制文件的功能描述正确的是(",
+    options: [
+      { k: "A", t: "主从数据库通过二进制文件的传递达到主从同步目的" },
+      { k: "B", t: "二进制文件可用于数据恢复，通过应用二进制日志文件，能够将数据库恢复到故障发生前的状态" },
+      { k: "C", t: "数据库运行过程中的错误信息，也会被记录到二进制文件中，以便数据库恢复正常" }
+    ],
+    answer: "AB",
+    chapter: "C09",
+    topic: "C09-1",
+    diff: 3,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0203",
+    type: "multiple",
+    stem: "在 MySQL 数据库中，下列关于创建数据库表的描述不正确的是（　）。",
+    options: [
+      { k: "A", t: "在创建表时必须设定列的约束" },
+      { k: "B", t: "在删除表的时候通过外键约束连接在一起的表会被一同删除" },
+      { k: "C", t: "在创建表时必须设置列类型" },
+      { k: "D", t: "通过 CREATE TABLE new_t SELECT * FROM old_t 复制表的同时，表的约束能够一起被复制到新表中" }
+    ],
+    answer: "ABD",
+    chapter: "C02",
+    topic: "C02-2",
+    diff: 3,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0204",
+    type: "multiple",
+    stem: "在MySQL中，下列说法正确的是（",
+    options: [
+      { k: "A", t: "数据表一旦建立完成就不能修改" },
+      { k: "B", t: "建立数据表之前必须先建立表结构" },
+      { k: "C", t: "用户在单机上操作的数据就存放在单机上" },
+      { k: "D", t: "可以建立多个数据库，但也可以通过限定，使用户只能建立一个数据库" }
+    ],
+    answer: "BCD",
+    chapter: "C02",
+    topic: "C02-1",
+    diff: 3,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0205",
+    type: "multiple",
+    stem: "关于 MySQL列约束的下列描述中正确的有(",
+    options: [
+      { k: "A", t: "主键约束会影响表的查找操作执行效率，应当谨慎使用" },
+      { k: "B", t: "外键约束会影响表的插人操作执行效率，应当谨慎使用" },
+      { k: "C", t: "一个表可以声明多个主键列" },
+      { k: "D", t: "一个表可以声明多个外键列" }
+    ],
+    answer: "BD",
+    chapter: "C02",
+    topic: "C02-2",
+    diff: 3,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0206",
+    type: "multiple",
+    stem: "下列关于事务日志和二进制日志说法正确的是（)。",
+    options: [
+      { k: "A", t: "二进制日志记录了对 MySQL数据库中的DML操作" },
+      { k: "B", t: "事务日志是InnoDB存储引擎特有的日志" },
+      { k: "C", t: "默认情况下事务日志与二进制日志存放的目录是不同的" },
+      { k: "D", t: "事务日志与可以使用记事本直接打开，而二进制日志则不能等直接打开" }
+    ],
+    answer: "AB",
+    chapter: "C09",
+    topic: "C09-1",
+    diff: 3,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0207",
+    type: "multiple",
+    stem: "查询代价估算是基于哪些指标进行的（",
+    options: [
+      { k: "A", t: "I/O代价" },
+      { k: "B", t: "GPU代价" },
+      { k: "C", t: "网络代价" },
+      { k: "D", t: "CPU代价" }
+    ],
+    answer: "AD",
+    chapter: "C06",
+    topic: "C06-3",
+    diff: 3,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0208",
+    type: "multiple",
+    stem: "以下关于CHAR和VARCHAR的区别,说法正确的是(",
+    options: [
+      { k: "A", t: "CHAR是固定长度，VARCHAR是可变长度" },
+      { k: "B", t: "CHAR会占据多余的空间" },
+      { k: "C", t: "CHAR最多存放255个字符，VARCHAR最多存放65532个字符" },
+      { k: "D", t: "VARCHAR的存取速度快于 CHAR" }
+    ],
+    answer: "ABC",
+    chapter: "C02",
+    topic: "C02-2",
+    diff: 3,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0209",
+    type: "multiple",
+    stem: "在 MySQL 复制中，复制模式分为哪几种（　）。",
+    options: [
+      { k: "A", t: "基于关键字的复制模式" },
+      { k: "B", t: "基于语句的复制模式" },
+      { k: "C", t: "基于行的复制模式" },
+      { k: "D", t: "混合记录模式" }
+    ],
+    answer: "BCD",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 3,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0210",
+    type: "short",
+    stem: "最常见的两种存储引擎是 InnoDB 和 MyISAM，叙述两者各自的特点和适用场景。",
+    answer: "InnoDB：支持事务处理、支持外键、支持崩溃修复能力和并发控制，不支持全文索引，行锁，默认情况下读操作不产生锁；缺点是读写效率较差，占用的数据空间相对较大。如果需要频繁地更新、删除操作的数据库，也可以选择 InnoDB。\nMyISAM：非事务安全型，不支持外键，为表级锁，支持全文索引，支持数据可压缩，空间和内存使用率低，只缓存索引块、查询速度快；缺点是不支持事务的完整性和并发性。适用于频繁查询操作，主要面向一些 OLAP 数据库应用。",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 3,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
+  {
+    id: "ca0211",
+    type: "complex",
+    title: "写出操作语句并说明操作结果",
+    stem: "写出如下操作语句，并简要说明操作结果（本题 20 分，5 小问）。",
+    subs: [
+      { no: "1", stem: "（1）登入 root 账户并在 student 数据库中创建一个名为 stuinfo 的表，表中字段包括：Stuno、Stuname、Stubir、Stuage，其中 Stuno 为主键。", answer: "mysql -u root -p;\nUSE student;\nCREATE TABLE stuinfo\n(Stuno varchar(10) primary key,\n Stuname varchar(8),\n Stubir datetime,\n Stuage int);\n操作结果为创建成功。" },
+      { no: "2", stem: "（2）向 stuinfo 表中添加一条记录，使得对应字段分别为“2019211001”，“David”，“2002-02-05”，17。", answer: "insert into stuinfo values('2019211001','David','2002-02-05',17);\n操作结果为插入成功。" },
+      { no: "3", stem: "（3）向 stuinfo 表中添加一条记录，使得对应字段分别为“2019211001”，“Tina”，“2002-05-26”，17。", answer: "insert into stuinfo values('2019211001','Tina','2002-5-26',17);\n操作结果为插入失败，会显示：ERROR 1142 (42000): INSERT command denied to user 'dbnormal'@'localhost' for table 'stuinfo'。" },
+      { no: "4", stem: "（4）向 stuinfo 表中添加一条记录，使得对应字段分别为“2019211002”，“David”，“2002-02-05”，17。", answer: "insert into stuinfo values('2019211002','David','2002-02-05',17);\n操作结果为插入成功。" },
+      { no: "5", stem: "（5）向 stuinfo 表中添加一条记录，使得对应字段分别为 null，“David”，“2002-02-05”，17。", answer: "insert into stuinfo values(null,'David','2002-02-05',17);\n操作结果为插入失败，访问被拒绝：ERROR 1048 (23000): Column 'stuno' cannot be null。" }
+    ],
+    chapter: null,
+    topic: null,
+    diff: 3,
+    source: ["国家开放大学", "2023 年春季学期期末统一考试 数据库运维（试卷代号 24046）"]
+  },
 ];
