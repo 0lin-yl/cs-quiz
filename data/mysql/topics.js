@@ -35,11 +35,11 @@ window.CHAPTERS_MYSQL = [
   {
   id: "C03",
   name: "数据查询",
-  total: 22,
+  total: 25,
   points: [
-    { id: "C03-1", name: "基本查询", desc: "SELECT 列与表达式、DISTINCT、LIMIT", total: 4 },
-    { id: "C03-2", name: "条件查询与排序", desc: "WHERE、BETWEEN、IN、LIKE、NULL 判断、ORDER BY", total: 6 },
-    { id: "C03-3", name: "聚合函数与分组查询", desc: "SUM/AVG/COUNT/MAX/MIN、GROUP BY、HAVING", total: 4 },
+    { id: "C03-1", name: "基本查询", desc: "SELECT 列与表达式、DISTINCT、LIMIT", total: 5 },
+    { id: "C03-2", name: "条件查询与排序", desc: "WHERE、BETWEEN、IN、LIKE、NULL 判断、ORDER BY", total: 7 },
+    { id: "C03-3", name: "聚合函数与分组查询", desc: "SUM/AVG/COUNT/MAX/MIN、GROUP BY、HAVING", total: 5 },
     { id: "C03-4", name: "连接查询", desc: "内连接、外连接、自然连接、自连接", total: 5 },
     { id: "C03-5", name: "子查询与合并查询", desc: "IN、EXISTS、ANY/ALL、UNION", total: 3 }
   ]
@@ -47,11 +47,11 @@ window.CHAPTERS_MYSQL = [
   {
   id: "C04",
   name: "关系模型与关系代数",
-  total: 44,
+  total: 45,
   points: [
     { id: "C04-1", name: "关系模型基本概念", desc: "关系、元组、属性、域、键、关系的性质", total: 22 },
     { id: "C04-2", name: "数据模型三要素与层次网状模型", desc: "数据结构、数据操作、完整性约束", total: 4 },
-    { id: "C04-3", name: "关系代数基本运算", desc: "选择、投影、并、差、笛卡尔积", total: 13 },
+    { id: "C04-3", name: "关系代数基本运算", desc: "选择、投影、并、差、笛卡尔积", total: 14 },
     { id: "C04-4", name: "关系代数组合运算", desc: "交、连接、除、关系代数表达式", total: 1 },
     { id: "C04-5", name: "关系的完整性", desc: "实体完整性、参照完整性、用户定义完整性", total: 4 }
   ]
@@ -82,10 +82,10 @@ window.CHAPTERS_MYSQL = [
   {
   id: "C07",
   name: "事务与并发控制",
-  total: 10,
+  total: 12,
   points: [
-    { id: "C07-1", name: "事务与 ACID 特性", desc: "原子性、一致性、隔离性、持久性、事务控制语句", total: 6 },
-    { id: "C07-2", name: "并发问题与隔离级别", desc: "丢失修改、脏读、不可重复读、幻读、四级隔离", total: 4 },
+    { id: "C07-1", name: "事务与 ACID 特性", desc: "原子性、一致性、隔离性、持久性、事务控制语句", total: 7 },
+    { id: "C07-2", name: "并发问题与隔离级别", desc: "丢失修改、脏读、不可重复读、幻读、四级隔离", total: 5 },
     { id: "C07-3", name: "封锁与两段锁协议", desc: "共享锁、排他锁、封锁协议、可串行化", total: 0 },
     { id: "C07-4", name: "MySQL 锁机制与死锁", desc: "表级锁、行级锁、意向锁、死锁处理", total: 0 }
   ]
@@ -93,9 +93,9 @@ window.CHAPTERS_MYSQL = [
   {
   id: "C08",
   name: "数据库安全性",
-  total: 16,
+  total: 17,
   points: [
-    { id: "C08-1", name: "安全性控制机制", desc: "用户标识与鉴别、自主/强制存取控制、视图机制、审计、加密", total: 1 },
+    { id: "C08-1", name: "安全性控制机制", desc: "用户标识与鉴别、自主/强制存取控制、视图机制、审计、加密", total: 2 },
     { id: "C08-2", name: "用户与角色管理", desc: "CREATE USER、角色、密码策略", total: 4 },
     { id: "C08-3", name: "权限管理", desc: "GRANT/REVOKE、权限表、权限级别", total: 11 }
   ]
@@ -103,19 +103,19 @@ window.CHAPTERS_MYSQL = [
   {
   id: "C09",
   name: "备份与恢复",
-  total: 16,
+  total: 17,
   points: [
     { id: "C09-1", name: "故障分类与恢复原理", desc: "事务故障、系统故障、介质故障、日志与检查点", total: 10 },
-    { id: "C09-2", name: "备份与还原", desc: "mysqldump、二进制日志、导入导出", total: 6 }
+    { id: "C09-2", name: "备份与还原", desc: "mysqldump、二进制日志、导入导出", total: 7 }
   ]
   },
   {
   id: "C10",
   name: "数据库设计",
-  total: 20,
+  total: 23,
   points: [
-    { id: "C10-1", name: "设计过程与需求分析", desc: "设计步骤、数据流图、数据字典", total: 5 },
-    { id: "C10-2", name: "E-R 模型与概念设计", desc: "实体、属性、联系、局部与全局 E-R 图", total: 6 },
+    { id: "C10-1", name: "设计过程与需求分析", desc: "设计步骤、数据流图、数据字典", total: 6 },
+    { id: "C10-2", name: "E-R 模型与概念设计", desc: "实体、属性、联系、局部与全局 E-R 图", total: 8 },
     { id: "C10-3", name: "E-R 图转换为关系模式", desc: "转换规则、逻辑结构设计", total: 5 },
     { id: "C10-4", name: "物理设计与实施维护", desc: "存取方法、实施、运行维护", total: 4 }
   ]
@@ -123,12 +123,12 @@ window.CHAPTERS_MYSQL = [
   {
   id: "C11",
   name: "规范化理论",
-  total: 29,
+  total: 33,
   points: [
-    { id: "C11-1", name: "函数依赖与最小依赖集", desc: "完全/部分/传递函数依赖、最小覆盖", total: 7 },
+    { id: "C11-1", name: "函数依赖与最小依赖集", desc: "完全/部分/传递函数依赖、最小覆盖", total: 8 },
     { id: "C11-2", name: "候选键与属性闭包", desc: "求候选键、属性集闭包", total: 6 },
-    { id: "C11-3", name: "范式与规范化", desc: "1NF/2NF/3NF/BCNF、多值依赖与 4NF", total: 14 },
-    { id: "C11-4", name: "模式分解与规范化总结", desc: "无损连接、保持函数依赖的分解", total: 2 }
+    { id: "C11-3", name: "范式与规范化", desc: "1NF/2NF/3NF/BCNF、多值依赖与 4NF", total: 16 },
+    { id: "C11-4", name: "模式分解与规范化总结", desc: "无损连接、保持函数依赖的分解", total: 3 }
   ]
   }
 ];
