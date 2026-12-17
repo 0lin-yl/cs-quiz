@@ -3,15 +3,24 @@
   "use strict";
 
   /* ========== 数据 ========== */
-  const BANK = { mysql: window.QB_MYSQL || [] };
-  const CHAPTERS = { mysql: window.CHAPTERS_MYSQL || [] };
+  /* 科目靠页面上的 window.QB_SUBJECT 切换（index.html 里一处配置）：
+     加新科目时只要新增 data/<科目>/questions.js + topics.js，暴露成
+     window.QB_<科目大写> / window.CHAPTERS_<科目大写>，其余代码不用动。 */
+  const SUBJ = window.QB_SUBJECT || "mysql";
+  const SUF = String(SUBJ).toUpperCase();
+  const BANK = {};
+  BANK[SUBJ] = window["QB_" + SUF] || window.QB_MYSQL || [];
+  const CHAPTERS = {};
+  CHAPTERS[SUBJ] = window["CHAPTERS_" + SUF] || window.CHAPTERS_MYSQL || [];
+  const CUR = BANK[SUBJ], CHC = CHAPTERS[SUBJ];   // 当前科目的题库 / 板块表
+  const subjName = ((window.SUBJECTS || []).find(s => s.id === SUBJ) || {}).name || SUBJ;
   const SUBJECTS = window.SUBJECTS || [];
   const CH = {}, PT = {}, CNAME = {}, TNAME = {}, TDESC = {}, PCH = {};
-  CHAPTERS.mysql.forEach(c => {
+  CHC.forEach(c => {
     CH[c.id] = c; CNAME[c.id] = c.name;
     (c.points || []).forEach(p => { PT[p.id] = p; PCH[p.id] = c.id; TNAME[p.id] = p.name; TDESC[p.id] = p.desc; });
   });
-  const POINT_N = CHAPTERS.mysql.reduce((n, c) => n + (c.points || []).length, 0);
+  const POINT_N = CHC.reduce((n, c) => n + (c.points || []).length, 0);
   /* 题目的归属：chapter 是板块，topic 是考点；筛选时两者都认 */
   function inScope(q, sel) {
     if (!sel) return true;
@@ -26,21 +35,21 @@
   const POINTS = { single: 2, multiple: 3, judge: 1, fill: 2, short: 10, sql: 15, complex: 12 };
   const TYPE_SORT = ["single", "multiple", "judge", "fill", "short", "sql", "complex"];
   const IDX = {};
-  BANK.mysql.forEach(q => { IDX[q.id] = q; });
+  CUR.forEach(q => { IDX[q.id] = q; });
   /* 题型清单从题库现算：先按上面的惯例排序，题库里多出来的自定义题型按出现顺序跟在后面 */
   const TYPE_ORDER = (function () {
     const seen = [];
-    BANK.mysql.forEach(q => { if (q.type && seen.indexOf(q.type) < 0) seen.push(q.type); });
+    CUR.forEach(q => { if (q.type && seen.indexOf(q.type) < 0) seen.push(q.type); });
     seen.forEach(t => { if (!TYPE_CN[t]) TYPE_CN[t] = t; });
     return TYPE_SORT.filter(t => seen.indexOf(t) >= 0)
       .concat(seen.filter(t => TYPE_SORT.indexOf(t) < 0));
   })();
   const typeName = t => TYPE_CN[t] || t;
   const pointsOf = t => POINTS[t] || 2;
-  const typeCount = t => BANK.mysql.filter(q => q.type === t).length;
+  const typeCount = t => CUR.filter(q => q.type === t).length;
 
   /* ========== 存储 ========== */
-  const DB_KEY = "matie_db_v1";
+  const DB_KEY = SUBJ === "mysql" ? "matie_db_v1" : "matie_db_v1_" + SUBJ;
   const LEGACY_EXAM_KEY = "matie_exam_v1";   // 旧「测验」功能的残留键，启动时顺手清掉
   let DB = loadDB();
   function loadDB() {
@@ -224,14 +233,14 @@
 
     return `<section class="hero">
       <h1>计算机专业课，边刷边记</h1>
-      <p>题目按 <b>${CHAPTERS.mysql.length} 个知识板块 / ${POINT_N} 个考点</b>和<b>题型</b>重新归类：刷题模式边做边看答案，做错的自动进错题本；想记点什么，去笔记本随手写下来。</p>
+      <p>题目按 <b>${CHC.length} 个知识板块 / ${POINT_N} 个考点</b>和<b>题型</b>重新归类：刷题模式边做边看答案，做错的自动进错题本；想记点什么，去笔记本随手写下来。</p>
       <div class="hero-form">
         <button class="primary-btn" data-go="#/practice">开始刷题</button>
         <button class="line-btn" data-go="#/notes">记点笔记</button>
       </div>
     </section>
     <div class="kpis">
-      <div class="kpi"><b>${BANK.mysql.length}</b><span>MySQL 题目总数</span></div>
+      <div class="kpi"><b>${CUR.length}</b><span>${esc(subjName)} 题目总数</span></div>
       <div class="kpi"><b>${answered}</b><span>累计已做</span></div>
       <div class="kpi"><b>${rate}%</b><span>总正确率</span></div>
       <div class="kpi"><b>${wrongN}</b><span>错题待复习</span></div>
@@ -281,7 +290,7 @@
   }
   function poolOf(topics, types, scope) {
     if (topics.length === 1 && topics[0] === "fixed") return (P.fixed || []).slice();
-    let arr = BANK.mysql;
+    let arr = CUR;
     if (topics.length) arr = arr.filter(q => inAnyScope(q, topics));
     if (types.length) arr = arr.filter(q => types.indexOf(q.type) >= 0);
     if (scope === "unseen") arr = arr.filter(q => !DB.rec[q.id]);
@@ -308,7 +317,7 @@
   }
 
   function viewCatalog() {
-    const total = BANK.mysql.length, done = doneIn(BANK.mysql);
+    const total = CUR.length, done = doneIn(CUR);
     const pct = total ? Math.round(done / total * 100) : 0;
     const wrongN = Object.keys(DB.rec).filter(id => DB.rec[id].c === 0).length;
     const favN = Object.keys(DB.fav).length;
@@ -321,11 +330,11 @@
     const scopeChips = [["all", "不限"], ["unseen", "只练没做过的"], ["wrong", "只练做错的 " + wrongN], ["fav", "只看收藏 " + favN]]
       .map(a => `<button class="qchip ${mine.scope === a[0] ? "on" : ""}" data-scope="${a[0]}">${esc(a[1])}</button>`).join("");
 
-    const rows = CHAPTERS.mysql.map((c, i) => {
-      const cp = BANK.mysql.filter(q => q.chapter === c.id);
+    const rows = CHC.map((c, i) => {
+      const cp = CUR.filter(q => q.chapter === c.id);
       const open = P.open[c.id] !== false;
       const pts = (c.points || []).map((p, j) => {
-        const pq = BANK.mysql.filter(q => q.topic === p.id);
+        const pq = CUR.filter(q => q.topic === p.id);
         return `<button class="pt-row ${has(p.id) ? "on" : ""}" data-pick="${esc(p.id)}">
           <span class="pick-box">${has(p.id) ? "✓" : ""}</span>
           <span class="pt-idx">${i + 1}.${j + 1}</span>
@@ -346,7 +355,7 @@
       </div>`;
     }).join("");
 
-    const loose = BANK.mysql.filter(q => !q.chapter).length;
+    const loose = CUR.filter(q => !q.chapter).length;
     const looseRow = loose ? `<div class="chap-block"><div class="chap-row">
         <button class="chap-toggle" data-open="__none__" style="visibility:hidden">▾</button>
         <button class="chap-name ${has("__none__") ? "on" : ""}" data-pick="__none__">
@@ -361,7 +370,7 @@
       <div class="cat-head">
         <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
           <h2 style="margin:0;font-size:20px">MySQL 数据库</h2>
-          <span class="muted small">${total} 题 · ${CHAPTERS.mysql.length} 个板块 · ${POINT_N} 个考点</span>
+          <span class="muted small">${total} 题 · ${CHC.length} 个板块 · ${POINT_N} 个考点</span>
         </div>
         <div class="progress" style="margin-top:14px"><i style="width:${pct}%"></i></div>
         <div class="muted small" style="margin-top:8px">已练 ${done} / ${total} 题</div>
@@ -464,7 +473,11 @@
           else if (sel && String(sel).includes(o.k)) cls += " wrong";
           else cls += " dim";
         } else if (sel && String(sel).includes(o.k)) cls += " sel";
-        return `<button class="${cls}" data-opt="${o.k}"><span class="k">${o.k}</span><span>${esc(o.t)}</span></button>`;
+        /* 选项可以是文字（t），也可以是一张图（img）：E-R 图那种「四个选项就是四幅图」的题靠这个 */
+        const body = o.img
+          ? `<img class="oimg" src="${esc(o.img)}" alt="选项 ${o.k}" loading="lazy">${o.t ? `<span class="otxt">${esc(o.t)}</span>` : ""}`
+          : `<span>${esc(o.t)}</span>`;
+        return `<button class="${cls}" data-opt="${o.k}"><span class="k">${o.k}</span>${body}</button>`;
       }).join("")}</div>`;
       if (q.type === "multiple" && !revealed) {
         bodyHtml += `<div class="row" style="margin-top:14px">
@@ -496,6 +509,7 @@
       bodyHtml = `<div class="subq">
           <div class="subq-h"><b>${esc(s.no)}．</b>${meta ? `<span class="tag">${esc(meta)}</span>` : ""}</div>
           <div class="subq-stem">${esc(s.stem)}</div>
+          ${s.img ? `<img class="qimg" src="${esc(s.img)}" alt="小问配图" loading="lazy">` : ""}
           <textarea class="short-input sub-input" data-sub="${cur}" placeholder="先把这一小问的答案写在这里（选填）">${esc(saved[cur] || "")}</textarea>
           ${shown ? `<div class="subans"><b>参考答案：</b>${esc(s.answer).replace(/\n/g, "<br>")}</div>` : ""}
         </div>
@@ -852,11 +866,11 @@
     const byTopic = {};
     recs.forEach(id => {
       const q = IDX[id], t = q.chapter || "C00";
-      const o = byTopic[t] = byTopic[t] || { n: 0, ok: 0, total: BANK.mysql.filter(x => x.chapter === t).length };
+      const o = byTopic[t] = byTopic[t] || { n: 0, ok: 0, total: CUR.filter(x => x.chapter === t).length };
       o.n++; if (DB.rec[id].c === 1) o.ok++;
     });
-    const rows = CHAPTERS.mysql.map(t => {
-      const o = byTopic[t.id] || { n: 0, ok: 0, total: BANK.mysql.filter(x => x.chapter === t.id).length };
+    const rows = CHC.map(t => {
+      const o = byTopic[t.id] || { n: 0, ok: 0, total: CUR.filter(x => x.chapter === t.id).length };
       const pct = o.n ? Math.round(o.ok / o.n * 100) : 0;
       return `<div class="tbar"><span>${esc(t.name)}</span>
         <span class="track"><i class="${pct >= 80 ? "" : pct >= 60 ? "mid" : "low"}" style="width:${o.n ? pct : 0}%"></i></span>

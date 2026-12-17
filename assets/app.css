@@ -389,3 +389,5 @@ hr.sep{border:none;border-top:1px solid var(--line);margin:18px 0}
 .note-sec{display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:700;margin:22px 2px 12px}
 .note-sec:first-of-type{margin-top:6px}
 .qnote-card{border-left:3px solid #e0b559}
+.opt .oimg{display:block;max-width:100%;height:auto;margin:2px 0 4px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.opt .otxt{display:block;margin-top:4px}
