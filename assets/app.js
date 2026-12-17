@@ -3,28 +3,66 @@
   "use strict";
 
   /* ========== 数据 ========== */
-  /* 科目靠页面上的 window.QB_SUBJECT 切换（index.html 里一处配置）：
-     加新科目时只要新增 data/<科目>/questions.js + topics.js，暴露成
-     window.QB_<科目大写> / window.CHAPTERS_<科目大写>，其余代码不用动。 */
-  const SUBJ = window.QB_SUBJECT || "mysql";
-  const SUF = String(SUBJ).toUpperCase();
-  const BANK = {};
-  BANK[SUBJ] = window["QB_" + SUF] || window.QB_MYSQL || [];
-  const CHAPTERS = {};
-  CHAPTERS[SUBJ] = window["CHAPTERS_" + SUF] || window.CHAPTERS_MYSQL || [];
-  const CUR = BANK[SUBJ], CHC = CHAPTERS[SUBJ];   // 当前科目的题库 / 板块表
-  const subjName = ((window.SUBJECTS || []).find(s => s.id === SUBJ) || {}).name || SUBJ;
+  /* 多科目题库/目录缓存：已上线科目的 questions.js、topics.js 都在入口预加载，
+     当前科目可在页面内切换；记录、笔记、错题按科目隔离存 localStorage。 */
   const SUBJECTS = window.SUBJECTS || [];
+  const BANKS = {};
+  SUBJECTS.forEach(s => {
+    const suf = String(s.id).toUpperCase();
+    const q = window["QB_" + suf] || [];
+    const c = window["CHAPTERS_" + suf] || [];
+    if (q.length) BANKS[s.id] = { questions: q, chapters: c };
+  });
+  let curSubj = window.QB_SUBJECT || "mysql";
+  if (!BANKS[curSubj]) curSubj = Object.keys(BANKS)[0] || "mysql";
+
   /* 跳到指定科目的某个 hash 路由；同科目内只改 hash，跨科目带上 ?subj= */
   function subjUrl(id, hash) {
     return "index.html?subj=" + encodeURIComponent(id) + (hash || "#/");
   }
-  const CH = {}, PT = {}, CNAME = {}, TNAME = {}, TDESC = {}, PCH = {};
-  CHC.forEach(c => {
-    CH[c.id] = c; CNAME[c.id] = c.name;
-    (c.points || []).forEach(p => { PT[p.id] = p; PCH[p.id] = c.id; TNAME[p.id] = p.name; TDESC[p.id] = p.desc; });
-  });
-  const POINT_N = CHC.reduce((n, c) => n + (c.points || []).length, 0);
+
+  /* 当前科目派生量（切换科目时由 buildSubj 重算） */
+  let CUR = [], CHC = [], DB = null, IDX = {}, TYPE_ORDER = [];
+  let CH = {}, PT = {}, CNAME = {}, TNAME = {}, TDESC = {}, PCH = {}, POINT_N = 0;
+  let subjName = curSubj;
+
+  /* 题型：这里只登记「中文名 + 分值」。题库里出现哪些题型，页面就自动出现哪些筛选项，
+     新加题型（比如 complex 复合题、case 案例题）不用改这里以外的任何代码。 */
+  const TYPE_CN = { single: "单选题", multiple: "多选题", judge: "判断题", fill: "填空题", short: "简答题", sql: "SQL 大题", complex: "复合题" };
+  const POINTS = { single: 2, multiple: 3, judge: 1, fill: 2, short: 10, sql: 15, complex: 12 };
+  const TYPE_SORT = ["single", "multiple", "judge", "fill", "short", "sql", "complex"];
+
+  function buildSubj(subj) {
+    const pack = BANKS[subj] || { questions: [], chapters: [] };
+    CUR = pack.questions; CHC = pack.chapters;
+    IDX = {}; CUR.forEach(q => { IDX[q.id] = q; });
+    CH = {}; PT = {}; CNAME = {}; TNAME = {}; TDESC = {}; PCH = {};
+    CHC.forEach(c => {
+      CH[c.id] = c; CNAME[c.id] = c.name;
+      (c.points || []).forEach(p => { PT[p.id] = p; PCH[p.id] = c.id; TNAME[p.id] = p.name; TDESC[p.id] = p.desc; });
+    });
+    POINT_N = CHC.reduce((n, c) => n + (c.points || []).length, 0);
+    subjName = ((SUBJECTS.find(s => s.id === subj) || {}).name) || subj;
+    /* 题型清单从题库现算：先按惯例排序，题库里多出来的自定义题型按出现顺序跟在后面 */
+    const seen = [];
+    CUR.forEach(q => { if (q.type && seen.indexOf(q.type) < 0) seen.push(q.type); });
+    seen.forEach(t => { if (!TYPE_CN[t]) TYPE_CN[t] = t; });
+    TYPE_ORDER = TYPE_SORT.filter(t => seen.indexOf(t) >= 0)
+      .concat(seen.filter(t => TYPE_SORT.indexOf(t) < 0));
+    DB = loadDB(subj);
+  }
+
+  /* 访问时间：非首页课程导航按最近访问倒序，越晚访问越靠前 */
+  const VISIT_KEY = "matie_visit_v1";
+  function loadVisits() { try { return JSON.parse(localStorage.getItem(VISIT_KEY)) || {}; } catch (e) { return {}; } }
+  function saveVisits(v) { try { localStorage.setItem(VISIT_KEY, JSON.stringify(v)); } catch (e) { } }
+  let visits = loadVisits();
+  function touchVisit(id) { visits[id] = Date.now(); saveVisits(visits); }
+  function orderedSubjs() {
+    return Object.keys(BANKS).slice().sort((a, b) => (visits[b] || 0) - (visits[a] || 0));
+  }
+
+
   /* 题目的归属：chapter 是板块，topic 是考点；筛选时两者都认 */
   function inScope(q, sel) {
     if (!sel) return true;
@@ -33,37 +71,21 @@
   function scopeName(id) {
     return TNAME[id] || CNAME[id] || id;
   }
-  /* 题型：这里只登记「中文名 + 分值」。题库里出现哪些题型，页面就自动出现哪些筛选项，
-     新加题型（比如 complex 复合题、case 案例题）不用改这里以外的任何代码。 */
-  const TYPE_CN = { single: "单选题", multiple: "多选题", judge: "判断题", fill: "填空题", short: "简答题", sql: "SQL 大题", complex: "复合题" };
-  const POINTS = { single: 2, multiple: 3, judge: 1, fill: 2, short: 10, sql: 15, complex: 12 };
-  const TYPE_SORT = ["single", "multiple", "judge", "fill", "short", "sql", "complex"];
-  const IDX = {};
-  CUR.forEach(q => { IDX[q.id] = q; });
-  /* 题型清单从题库现算：先按上面的惯例排序，题库里多出来的自定义题型按出现顺序跟在后面 */
-  const TYPE_ORDER = (function () {
-    const seen = [];
-    CUR.forEach(q => { if (q.type && seen.indexOf(q.type) < 0) seen.push(q.type); });
-    seen.forEach(t => { if (!TYPE_CN[t]) TYPE_CN[t] = t; });
-    return TYPE_SORT.filter(t => seen.indexOf(t) >= 0)
-      .concat(seen.filter(t => TYPE_SORT.indexOf(t) < 0));
-  })();
   const typeName = t => TYPE_CN[t] || t;
   const pointsOf = t => POINTS[t] || 2;
   const typeCount = t => CUR.filter(q => q.type === t).length;
 
   /* ========== 存储 ========== */
-  const DB_KEY = SUBJ === "mysql" ? "matie_db_v1" : "matie_db_v1_" + SUBJ;
   const LEGACY_EXAM_KEY = "matie_exam_v1";   // 旧「测验」功能的残留键，启动时顺手清掉
-  let DB = loadDB();
-  function loadDB() {
+  function dbKey(subj) { return subj === "mysql" ? "matie_db_v1" : "matie_db_v1_" + subj; }
+  function loadDB(subj) {
     try {
-      const d = JSON.parse(localStorage.getItem(DB_KEY));
+      const d = JSON.parse(localStorage.getItem(dbKey(subj)));
       if (d && d.v === 1) { d.fav = d.fav || {}; d.rec = d.rec || {}; d.notes = d.notes || []; d.qnotes = d.qnotes || {}; return d; }
     } catch (e) { }
     return { v: 1, rec: {}, fav: {}, notes: [], qnotes: {} };
   }
-  function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch (e) { } }
+  function saveDB() { try { localStorage.setItem(dbKey(curSubj), JSON.stringify(DB)); } catch (e) { } }
   try { localStorage.removeItem(LEGACY_EXAM_KEY); } catch (e) { }
 
   /* ========== 工具 ========== */
@@ -218,7 +240,7 @@
     const rate = answered ? Math.round(right / answered * 100) : 0;
     const subs = SUBJECTS.map(s => {
       if (s.status === "ready") {
-        const total = (BANK[s.id] || []).length || s.total;
+        const total = (BANKS[s.id] ? BANKS[s.id].questions.length : 0) || s.total;
         return `<a class="subject ready" href="${subjUrl(s.id, '#/practice')}">
           <span class="cnt">${total} 题</span>
           <h3>${esc(s.name)}</h3>
@@ -374,8 +396,8 @@
     const n = poolOf(mine.topics, mine.types, mine.scope).length;
     return `<div class="cat">
       <div class="cat-head">
-        <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
-          <h2 style="margin:0;font-size:20px">${esc(subjName)}</h2>
+        <div class="row" style="align-items:baseline;gap:10px;flex-wrap:wrap">
+          <h2 style="margin:0;font-size:18px">刷题目录</h2>
           <span class="muted small">${total} 题 · ${CHC.length} 个板块 · ${POINT_N} 个考点</span>
         </div>
         <div class="progress" style="margin-top:14px"><i style="width:${pct}%"></i></div>
@@ -928,13 +950,42 @@
     [/^#\//, "home", viewHome, null]
   ];
 
+  /* 非首页课程导航：只列有题目的科目，按最近访问时间倒序 */
+  function subjNavHtml() {
+    const list = orderedSubjs().map(id => {
+      const meta = SUBJECTS.find(s => s.id === id) || {};
+      const n = BANKS[id].questions.length;
+      const on = id === curSubj ? "on" : "";
+      return `<button class="subj-tab ${on}" data-subjnav="${esc(id)}"><span class="subj-name">${esc(meta.name || id)}</span><span class="subj-cnt">${n} 题</span></button>`;
+    }).join("");
+    return `<div class="subjnav"><div class="subjnav-inner">${list}</div></div>`;
+  }
+
+  function switchSubj(id) {
+    if (id === curSubj || !BANKS[id]) return;
+    curSubj = id; touchVisit(id);
+    buildSubj(id);
+    /* 重置答题/筛选临时状态，避免上个科目的选择串到新科目 */
+    P.revealed = {}; P.revSub = {}; P.sel = {}; P.sub = {}; P.self = {};
+    P.fixed = []; P.gotoQ = ""; P.noteOpen = {}; P.open = {}; P.peek = false;
+    P.key = ""; P.list = []; P.idx = 0;
+    P.pick = { topics: [], types: [], scope: "all" };
+    try {
+      const url = new URL(location.href); url.searchParams.set("subj", id);
+      history.replaceState(null, "", url);
+    } catch (e) { }
+    render();
+  }
+
   function render() {
     const app = $("#app");
     let route = ROUTES.find(r => r[0].test(location.hash || "#/")) || ROUTES[ROUTES.length - 1];
-    app.innerHTML = route[2]();
+    const isHome = route[1] === "home";
+    app.innerHTML = (isHome ? "" : subjNavHtml()) + route[2]();
     if (route[3]) route[3]();
     const navKey = route[1] === "drill" ? "practice" : (route[1] === "notes" ? "notes" : route[1]);
     $$(".nav a").forEach(a => a.classList.toggle("on", a.dataset.nav === navKey));
+    $$("[data-subjnav]").forEach(b => b.onclick = () => switchSubj(b.dataset.subjnav));
     $$("[data-go]").forEach(b => b.onclick = () => { location.hash = b.dataset.go; });
     window.scrollTo(0, 0);
   }
@@ -950,5 +1001,7 @@
   $("#closeAbout").onclick = () => { $("#aboutModal").hidden = true; };
   $("#aboutModal").onclick = e => { if (e.target.id === "aboutModal") $("#aboutModal").hidden = true; };
   window.addEventListener("hashchange", render);
+  buildSubj(curSubj);
+  touchVisit(curSubj);
   render();
 })();

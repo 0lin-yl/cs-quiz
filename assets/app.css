@@ -393,3 +393,13 @@ hr.sep{border:none;border-top:1px solid var(--line);margin:18px 0}
 .opt .otxt{display:block;margin-top:4px}
 /* 参考答案配图（E-R 图等），只在展开答案后出现 */
 .subans .ansimg { display: block; margin: 10px 0 2px; max-width: 100%; border: 1px solid #e2e7f0; border-radius: 8px; background: #fff; }
+
+/* ===== 非首页课程导航（胶囊分段控件） ===== */
+.subjnav { max-width: 1080px; margin: 0 auto 16px; padding: 0 22px; display:flex; }
+.subjnav-inner { display:inline-flex; gap:3px; background:#f0f3f8; padding:4px; border-radius:12px; }
+.subj-tab { display:flex; align-items:baseline; gap:6px; padding:7px 13px; border-radius:9px; color:var(--ink-2); font-size:14px; background:none; white-space:nowrap; cursor:pointer; }
+.subj-tab .subj-cnt { color:var(--ink-3); font-size:11.5px; }
+.subj-tab:hover { color:var(--brand-d); }
+.subj-tab.on { background:#fff; color:var(--brand-d); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+.subj-tab.on .subj-cnt { color:var(--brand); }
+@media (max-width:860px){ .subjnav{padding:0 14px} }

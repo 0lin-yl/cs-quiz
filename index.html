@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>码题 · 计算机专业刷题站</title>
 <meta name="description" content="面向计算机专业的在线刷题站：MySQL 数据库题库，支持刷题、错题本与笔记。">
-<link rel="stylesheet" href="assets/app.css?v=20261217g">
+<link rel="stylesheet" href="assets/app.css?v=20261217i">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
 </head>
 <body>
@@ -45,20 +45,22 @@
 </div>
 
 <script>
-/* 按 ?subj= 参数加载对应科目的题库与目录；默认 mysql。
-   新增科目时在 valid 里登记 id 即可，其余逻辑不用改。 */
+/* 预加载 mysql/intro 两套题库与目录；当前科目由 ?subj= 决定，默认 mysql。
+   页面内可在非首页顶部切换科目，题目/笔记/错题/统计按科目隔离。 */
 (function () {
   var q = new URLSearchParams(location.search);
   var valid = { mysql: 1, intro: 1 };
   var subj = q.get("subj") || "mysql";
   if (!valid[subj]) subj = "mysql";
   window.QB_SUBJECT = subj;
-  var V = "20261217g";
-  document.write('<script src="data/' + subj + '/questions.js?v=' + V + '"><\/script>');
-  document.write('<script src="data/' + subj + '/topics.js?v=' + V + '"><\/script>');
+  var V = "20261217i";
+  ["mysql", "intro"].forEach(function (s) {
+    document.write('<script src="data/' + s + '/questions.js?v=' + V + '"><\/script>');
+    document.write('<script src="data/' + s + '/topics.js?v=' + V + '"><\/script>');
+  });
   document.write('<script src="data/subjects.js?v=' + V + '"><\/script>');
 })();
 </script>
-<script src="assets/app.js?v=20261217g"></script>
+<script src="assets/app.js?v=20261217i"></script>
 </body>
 </html>
