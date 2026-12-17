@@ -20,24 +20,38 @@
   function scopeName(id) {
     return TNAME[id] || CNAME[id] || id;
   }
-  const TYPE_CN = { single: "单选题", multiple: "多选题", judge: "判断题", fill: "填空题", short: "简答题", sql: "SQL 大题" };
-  const POINTS = { single: 2, multiple: 3, judge: 1, fill: 2, short: 10, sql: 15 };
+  /* 题型：这里只登记「中文名 + 分值」。题库里出现哪些题型，页面就自动出现哪些筛选项，
+     新加题型（比如 complex 复合题、case 案例题）不用改这里以外的任何代码。 */
+  const TYPE_CN = { single: "单选题", multiple: "多选题", judge: "判断题", fill: "填空题", short: "简答题", sql: "SQL 大题", complex: "复合题" };
+  const POINTS = { single: 2, multiple: 3, judge: 1, fill: 2, short: 10, sql: 15, complex: 12 };
+  const TYPE_SORT = ["single", "multiple", "judge", "fill", "short", "sql", "complex"];
   const IDX = {};
   BANK.mysql.forEach(q => { IDX[q.id] = q; });
-  const TYPE_ORDER = ["single", "multiple", "judge", "fill", "short", "sql"];
+  /* 题型清单从题库现算：先按上面的惯例排序，题库里多出来的自定义题型按出现顺序跟在后面 */
+  const TYPE_ORDER = (function () {
+    const seen = [];
+    BANK.mysql.forEach(q => { if (q.type && seen.indexOf(q.type) < 0) seen.push(q.type); });
+    seen.forEach(t => { if (!TYPE_CN[t]) TYPE_CN[t] = t; });
+    return TYPE_SORT.filter(t => seen.indexOf(t) >= 0)
+      .concat(seen.filter(t => TYPE_SORT.indexOf(t) < 0));
+  })();
+  const typeName = t => TYPE_CN[t] || t;
+  const pointsOf = t => POINTS[t] || 2;
+  const typeCount = t => BANK.mysql.filter(q => q.type === t).length;
 
   /* ========== 存储 ========== */
   const DB_KEY = "matie_db_v1";
-  const EXAM_KEY = "matie_exam_v1";
+  const LEGACY_EXAM_KEY = "matie_exam_v1";   // 旧「测验」功能的残留键，启动时顺手清掉
   let DB = loadDB();
   function loadDB() {
     try {
       const d = JSON.parse(localStorage.getItem(DB_KEY));
-      if (d && d.v === 1) { d.fav = d.fav || {}; d.rec = d.rec || {}; d.exams = d.exams || []; return d; }
+      if (d && d.v === 1) { d.fav = d.fav || {}; d.rec = d.rec || {}; d.notes = d.notes || []; return d; }
     } catch (e) { }
-    return { v: 1, rec: {}, fav: {}, exams: [] };
+    return { v: 1, rec: {}, fav: {}, notes: [] };
   }
   function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch (e) { } }
+  try { localStorage.removeItem(LEGACY_EXAM_KEY); } catch (e) { }
 
   /* ========== 工具 ========== */
   const $ = (s, r) => (r || document).querySelector(s);
@@ -54,6 +68,11 @@
     const s = String(q.stem == null ? "" : q.stem);
     if (q.img && s.indexOf("{{img}}") >= 0) return s.split("{{img}}").map(esc).join(fig(q));
     return esc(s.replace(/\{\{img\}\}/g, "")) + fig(q);
+  }
+  /* 复合题题干前带上大题名，避免只显示引出段看不出来是哪道大题 */
+  function headHtml(q) {
+    const t = isComplex(q) && q.title ? `<b class="q-name">${esc(q.title)}</b>` : "";
+    return t + stemHtml(q);
   }
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; }
   function pickN(arr, n) { return shuffle(arr.slice()).slice(0, n); }
@@ -123,8 +142,49 @@
       default: return false;
     }
   }
-  const isSubjective = q => q.type === "short" || q.type === "sql";
+  const isSubjective = q => q.type === "short" || q.type === "sql" || q.type === "complex";
   const hasOptions = q => q.type === "single" || q.type === "multiple";
+  const isComplex = q => q.type === "complex";
+
+  /* 复合题的小问答案：一排排「小问号 + 参考答案」 */
+  function subsAnswerHtml(q) {
+    return (q.subs || []).map(s =>
+      `<div class="subans"><b>${esc(s.no)}．</b>${esc(s.answer).replace(/\n/g, "<br>")}</div>`
+    ).join("");
+  }
+  /* 复合题「小问题干 + 参考答案」成对渲染（错题本、报告用，方便脱离答题页看题） */
+  function subsQaHtml(q) {
+    return (q.subs || []).map(s =>
+      `<div class="subq"><div class="subq-h"><b>${esc(s.no)}．</b></div>
+        <div class="subq-stem">${esc(s.stem).replace(/\n/g, "<br>")}</div>
+        <div class="subans"><b>答案：</b>${esc(s.answer).replace(/\n/g, "<br>")}</div></div>`
+    ).join("");
+  }
+  /* 小问上的考点小标签，没填就不显示 */
+  function subMeta(s) {
+    const bits = [];
+    if (s.chapter && CNAME[s.chapter]) bits.push(CNAME[s.chapter]);
+    if (s.topic && TNAME[s.topic]) bits.push(TNAME[s.topic]);
+    return bits.join(" · ");
+  }
+  /* 复合题各小问的用户作答：存在 sel 里是一段 JSON，取的时候容错 */
+  function parseSubSel(v) {
+    if (!v) return {};
+    if (typeof v === "object") return v;
+    try { const o = JSON.parse(v); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; }
+  }
+  /* 复合题一小问一页，页面上只有一个 textarea，所以要把已存的其余小问合并回来 */
+  function collectSubs(cur) {
+    const o = Object.assign({}, parseSubSel(cur));
+    $$("[data-sub]").forEach(t => { o[t.dataset.sub] = t.value; });
+    return o;
+  }
+  /* 当前正在看的小问序号（不分页时恒为 0） */
+  function subIndexOf(map, q) {
+    const n = (q.subs || []).length;
+    if (!n) return 0;
+    return Math.min(Math.max(map[q.id] || 0, 0), n - 1);
+  }
   function answerLabel(q) {
     if (q.type === "judge") return q.answer === "对" ? "对（正确）" : "错（错误）";
     if (hasOptions(q)) {
@@ -164,10 +224,10 @@
 
     return `<section class="hero">
       <h1>计算机专业课，边刷边记</h1>
-      <p>题目按 <b>${CHAPTERS.mysql.length} 个知识板块 / ${POINT_N} 个考点</b>和<b>题型</b>重新归类，两种用法：刷题模式边做边看答案，测验模式随机组卷满分 100、交卷后才看错题与解析。</p>
+      <p>题目按 <b>${CHAPTERS.mysql.length} 个知识板块 / ${POINT_N} 个考点</b>和<b>题型</b>重新归类：刷题模式边做边看答案，做错的自动进错题本；想记点什么，去笔记本随手写下来。</p>
       <div class="hero-form">
         <button class="primary-btn" data-go="#/practice">开始刷题</button>
-        <button class="line-btn" data-go="#/exam">来一套测验</button>
+        <button class="line-btn" data-go="#/notes">记点笔记</button>
       </div>
     </section>
     <div class="kpis">
@@ -182,23 +242,36 @@
 
   /* ========== 刷题：目录页 + 答题页（答题页不带侧栏） ========== */
   const P = {
-    revealed: {}, sel: {}, self: {}, peek: false,
-    key: "", list: [], idx: 0, open: {}, fixed: null
+    revealed: {}, revSub: {}, sel: {}, self: {}, peek: false,
+    key: "", list: [], idx: 0, open: {}, fixed: null, sub: {},
+    /* 目录页的多选状态：topics 里可混装板块编号（C03）与考点编号（C03-2），__none__ 表示未归类的复合大题 */
+    pick: { topics: [], types: [], scope: "all" }
   };
 
-  function drillHref(topic, type, scope) {
-    return "#/drill/" + encodeURIComponent(topic || "-") + "/" + (type || "-") + "/" + (scope || "-");
+  function partStr(v) {
+    if (Array.isArray(v)) return v.length ? v.join(",") : "-";
+    return (v == null || v === "") ? "-" : String(v);
+  }
+  function drillHref(topics, types, scope) {
+    return "#/drill/" + encodeURIComponent(partStr(topics)) + "/" + encodeURIComponent(partStr(types)) + "/" + (scope || "-");
+  }
+  function splitPart(s) {
+    if (!s || s === "-") return [];
+    return String(s).split(",").map(x => x.trim()).filter(Boolean);
   }
   function parseDrill() {
     const m = (location.hash || "").match(/^#\/drill\/([^\/]*)\/([^\/]*)\/([^\/]*)/);
-    if (!m) return { topic: "-", type: "-", scope: "-" };
-    return { topic: decodeURIComponent(m[1] || "-"), type: m[2] || "-", scope: m[3] || "-" };
+    if (!m) return { topics: [], types: [], scope: "-" };
+    return { topics: splitPart(decodeURIComponent(m[1] || "-")), types: splitPart(decodeURIComponent(m[2] || "-")), scope: m[3] || "-" };
   }
-  function poolOf(topic, type, scope) {
-    if (topic === "fixed") return (P.fixed || []).slice();
+  function inAnyScope(q, list) {
+    return list.some(t => t === "__none__" ? !q.chapter : ((q.chapter || "") === t || q.topic === t));
+  }
+  function poolOf(topics, types, scope) {
+    if (topics.length === 1 && topics[0] === "fixed") return (P.fixed || []).slice();
     let arr = BANK.mysql;
-    if (topic && topic !== "-") arr = arr.filter(q => inScope(q, topic));
-    if (type && type !== "-") arr = arr.filter(q => q.type === type);
+    if (topics.length) arr = arr.filter(q => inAnyScope(q, topics));
+    if (types.length) arr = arr.filter(q => types.indexOf(q.type) >= 0);
     if (scope === "unseen") arr = arr.filter(q => !DB.rec[q.id]);
     else if (scope === "wrong") arr = arr.filter(q => DB.rec[q.id] && DB.rec[q.id].c === 0);
     else if (scope === "fav") arr = arr.filter(q => DB.fav[q.id]);
@@ -206,37 +279,72 @@
   }
   const doneIn = arr => arr.filter(q => DB.rec[q.id]).length;
 
+  /* 目录页：题型 / 范围 / 状态全部先选，点「开始刷题」才进答题界面 */
+  function scopeLabel(s) {
+    return s === "unseen" ? "只练没做过的" : s === "wrong" ? "只练做错的" : s === "fav" ? "只看收藏" : "不限";
+  }
+  function pickSummary() {
+    const mine = P.pick, bits = [];
+    const ts = mine.topics.filter(t => t !== "__none__");
+    if (!ts.length) bits.push("全部范围");
+    else if (ts.length <= 3) bits.push(ts.map(t => scopeName(t)).join("、"));
+    else bits.push(ts.length + " 个范围");
+    if (mine.topics.indexOf("__none__") >= 0) bits.push("未归类大题");
+    bits.push(mine.types.length ? mine.types.map(typeName).join("、") : "所有题型");
+    bits.push(scopeLabel(mine.scope));
+    return bits.join(" · ");
+  }
+
   function viewCatalog() {
     const total = BANK.mysql.length, done = doneIn(BANK.mysql);
     const pct = total ? Math.round(done / total * 100) : 0;
     const wrongN = Object.keys(DB.rec).filter(id => DB.rec[id].c === 0).length;
-    const typeChips = TYPE_ORDER.map(t => {
-      const n = BANK.mysql.filter(q => q.type === t).length;
-      return n ? `<a class="qchip" href="${drillHref("-", t, "-")}">${TYPE_CN[t]} <b>${n}</b></a>` : "";
-    }).join("");
+    const favN = Object.keys(DB.fav).length;
+    const mine = P.pick;
+    const has = k => mine.topics.indexOf(k) >= 0;
+
+    const typeChips = TYPE_ORDER.map(t =>
+      `<button class="qchip ${mine.types.indexOf(t) >= 0 ? "on" : ""}" data-type="${esc(t)}">${esc(typeName(t))} <b>${typeCount(t)}</b></button>`
+    ).join("");
+    const scopeChips = [["all", "不限"], ["unseen", "只练没做过的"], ["wrong", "只练做错的 " + wrongN], ["fav", "只看收藏 " + favN]]
+      .map(a => `<button class="qchip ${mine.scope === a[0] ? "on" : ""}" data-scope="${a[0]}">${esc(a[1])}</button>`).join("");
+
     const rows = CHAPTERS.mysql.map((c, i) => {
       const cp = BANK.mysql.filter(q => q.chapter === c.id);
       const open = P.open[c.id] !== false;
       const pts = (c.points || []).map((p, j) => {
         const pq = BANK.mysql.filter(q => q.topic === p.id);
-        return `<a class="pt-row" href="${drillHref(p.id)}">
+        return `<button class="pt-row ${has(p.id) ? "on" : ""}" data-pick="${esc(p.id)}">
+          <span class="pick-box">${has(p.id) ? "✓" : ""}</span>
           <span class="pt-idx">${i + 1}.${j + 1}</span>
           <span class="pt-name">${esc(p.name)}</span>
-          <span class="pt-meta">已练 ${doneIn(pq)} / ${pq.length} 题 <span class="arrow">›</span></span>
-        </a>`;
+          <span class="pt-meta">${pq.length} 题 · 已练 ${doneIn(pq)}</span>
+        </button>`;
       }).join("");
       return `<div class="chap-block">
         <div class="chap-row">
           <button class="chap-toggle" data-open="${c.id}" title="展开考点">${open ? "▾" : "▸"}</button>
-          <a class="chap-name" href="${drillHref(c.id)}">
+          <button class="chap-name ${has(c.id) ? "on" : ""}" data-pick="${esc(c.id)}">
+            <span class="pick-box">${has(c.id) ? "✓" : ""}</span>
             <span class="chap-no">第 ${i + 1} 章</span><b>${esc(c.name)}</b>
-          </a>
-          <span class="chap-meta">已练 ${doneIn(cp)} / ${cp.length} 题 <span class="arrow">›</span></span>
+          </button>
+          <span class="chap-meta">${cp.length} 题 · 已练 ${doneIn(cp)}</span>
         </div>
         ${open ? `<div class="pt-rows">${pts}</div>` : ""}
       </div>`;
     }).join("");
 
+    const loose = BANK.mysql.filter(q => !q.chapter).length;
+    const looseRow = loose ? `<div class="chap-block"><div class="chap-row">
+        <button class="chap-toggle" data-open="__none__" style="visibility:hidden">▾</button>
+        <button class="chap-name ${has("__none__") ? "on" : ""}" data-pick="__none__">
+          <span class="pick-box">${has("__none__") ? "✓" : ""}</span>
+          <span class="chap-no">未归类</span><b>跨板块的复合大题</b>
+        </button>
+        <span class="chap-meta">${loose} 题</span>
+      </div></div>` : "";
+
+    const n = poolOf(mine.topics, mine.types, mine.scope).length;
     return `<div class="cat">
       <div class="cat-head">
         <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
@@ -245,37 +353,59 @@
         </div>
         <div class="progress" style="margin-top:14px"><i style="width:${pct}%"></i></div>
         <div class="muted small" style="margin-top:8px">已练 ${done} / ${total} 题</div>
+        <div class="pick-label">题型 <span class="muted small">可多选，不选＝全部</span></div>
         <div class="qchips">${typeChips}</div>
-        <div class="row" style="margin-top:4px;gap:8px;flex-wrap:wrap">
-          <a class="line-btn" href="${drillHref("-", "-", "unseen")}">只练没做过的</a>
-          <a class="line-btn" href="${drillHref("-", "-", "wrong")}">只练做错的 ${wrongN}</a>
-          <a class="line-btn" href="${drillHref("-", "-", "fav")}">只看收藏 ${Object.keys(DB.fav).length}</a>
+        <div class="pick-label">练习状态 <span class="muted small">单选</span></div>
+        <div class="qchips">${scopeChips}</div>
+        <div class="pick-label">练习范围 <span class="muted small">点章节或考点勾选，可多选，不选＝全部</span></div>
+      </div>
+      <div class="chap-list">${rows}${looseRow}</div>
+      <div class="startbar">
+        <div class="sb-main"><b>${n}</b> 题符合条件<span class="muted small">${esc(pickSummary())}</span></div>
+        <div class="row" style="gap:8px">
+          <button class="line-btn" data-reset>清空选择</button>
+          <button class="primary-btn" data-start ${n ? "" : "disabled"}>${n ? "开始刷题" : "没有符合条件的题"}</button>
         </div>
       </div>
-      <div class="chap-list">${rows}</div>
     </div>`;
   }
 
   function bindCatalog() {
     $$("[data-open]").forEach(b => b.onclick = () => {
       const cid = b.dataset.open;
+      if (cid === "__none__") return;
       P.open[cid] = P.open[cid] !== true;
       render();
     });
+    const toggle = (arr, v) => { const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); };
+    $$("[data-pick]").forEach(b => b.onclick = () => { toggle(P.pick.topics, b.dataset.pick); render(); });
+    $$("[data-type]").forEach(b => b.onclick = () => { toggle(P.pick.types, b.dataset.type); render(); });
+    $$("[data-scope]").forEach(b => b.onclick = () => { P.pick.scope = b.dataset.scope; render(); });
+    const rs = $("[data-reset]");
+    if (rs) rs.onclick = () => { P.pick = { topics: [], types: [], scope: "all" }; render(); };
+    const st = $("[data-start]");
+    if (st) st.onclick = () => { location.hash = drillHref(P.pick.topics, P.pick.types, P.pick.scope); render(); };
   }
 
   function viewDrill() {
     const d = parseDrill();
-    const key = d.topic + "|" + d.type + "|" + d.scope;
+    const key = d.topics.join(",") + "|" + d.types.join(",") + "|" + d.scope;
     if (P.key !== key) {
-      P.key = key; P.idx = 0; P.revealed = {}; P.sel = {};
-      P.list = shuffle(poolOf(d.topic, d.type, d.scope).slice());
+      P.key = key; P.idx = 0; P.revealed = {}; P.revSub = {}; P.sel = {}; P.sub = {};
+      P.list = shuffle(poolOf(d.topics, d.types, d.scope).slice());
     }
-    const pool = poolOf(d.topic, d.type, d.scope);
-    const crumb = d.topic === "fixed" ? "错题重练"
-      : d.topic === "-" ? (d.scope === "wrong" ? "做错的题" : d.scope === "unseen" ? "没做过的题" : d.scope === "fav" ? "收藏的题" : "全部题目")
-        : (CNAME[d.topic] ? CNAME[d.topic] : (TNAME[d.topic] || "") + "")
-          + (CNAME[d.topic] && TNAME[d.topic] ? " · " + TNAME[d.topic] : "");
+    const pool = poolOf(d.topics, d.types, d.scope);
+    const crumb = (function () {
+      if (d.topics.length === 1 && d.topics[0] === "fixed") return "错题重练";
+      const types = d.types.length ? d.types.map(typeName).join("、") : "";
+      let scope;
+      if (!d.topics.length) scope = d.scope === "wrong" ? "做错的题" : d.scope === "unseen" ? "没做过的题" : d.scope === "fav" ? "收藏的题" : "全部题目";
+      else if (d.topics.length === 1) {
+        const t = d.topics[0];
+        scope = t === "__none__" ? "未归类的复合大题" : (CNAME[t] ? CNAME[t] + (TNAME[t] ? " · " + TNAME[t] : "") : (TNAME[t] || t));
+      } else scope = d.topics.length + " 个范围";
+      return [scope, types].filter(Boolean).join(" · ");
+    })();
     const top = `<div class="drill-top">
       <a class="back" href="#/practice">‹ 目录</a>
       <span class="crumb">${esc(crumb)}</span>
@@ -291,6 +421,13 @@
 
     const revealed = P.peek || P.revealed[q.id];
     const sel = P.sel[q.id];
+    const cxCur = isComplex(q) ? subIndexOf(P.sub, q) : -1;
+    /* 复合题一小问一页：第 2 页起把大题材料折起来，省得每页都翻一大段 */
+    const stemBlock = (q.stem || q.img)
+      ? (cxCur > 0
+        ? `<details class="qmat"><summary>大题材料（点开看）</summary><div class="qstem">${stemHtml(q)}</div></details>`
+        : `<div class="qstem">${stemHtml(q)}</div>`)
+      : "";
     let bodyHtml = "";
 
     if (hasOptions(q)) {
@@ -321,22 +458,52 @@
       bodyHtml = `<div class="judge-row two">${opts}</div>`;
     } else if (q.type === "fill") {
       bodyHtml = `<input class="blank-input" id="blankInput" placeholder="输入你的答案，回车提交" value="${esc(sel || "")}" ${revealed ? "disabled" : ""}>
-        ${revealed ? "" : `<div class="row" style="margin-top:14px"><button class="primary-btn" data-submit="1">提交</button><button class="line-btn" data-reveal="1">直接看答案</button></div>`}`;
+        ${revealed
+        ? `<div class="row" style="margin-top:14px"><button class="line-btn" data-hide="1">收起答案</button></div>`
+        : `<div class="row" style="margin-top:14px"><button class="primary-btn" data-submit="1">提交</button><button class="line-btn" data-reveal="1">直接看答案</button></div>`}`;
+    } else if (isComplex(q)) {
+      const saved = parseSubSel(sel);
+      const subs = q.subs || [];
+      const cur = subIndexOf(P.sub, q);
+      const s = subs[cur];
+      const meta = s ? subMeta(s) : "";
+      const shown = !!(P.revSub[q.id] && P.revSub[q.id][cur]) || P.peek;
+      bodyHtml = `<div class="subq">
+          <div class="subq-h"><b>${esc(s.no)}．</b>${meta ? `<span class="tag">${esc(meta)}</span>` : ""}</div>
+          <div class="subq-stem">${esc(s.stem)}</div>
+          <textarea class="short-input sub-input" data-sub="${cur}" placeholder="先把这一小问的答案写在这里（选填）">${esc(saved[cur] || "")}</textarea>
+          ${shown ? `<div class="subans"><b>参考答案：</b>${esc(s.answer).replace(/\n/g, "<br>")}</div>` : ""}
+        </div>
+        <div class="row" style="margin-top:14px">
+          ${P.peek ? `<span class="muted small">背题模式：答案常显</span>` : `<button class="${shown ? "line-btn" : "primary-btn"}" data-revsub="1">${shown ? "收起答案" : "看参考答案"}</button>
+          <span class="muted small">只影响这一小问，其他小问各看各的</span>`}
+        </div>
+        <div class="subnav">
+          <button class="line-btn" data-subnav="-1" ${cur === 0 ? "disabled" : ""}>‹ 上一小问</button>
+          <span class="muted small">小问 ${cur + 1} / ${subs.length}</span>
+          <button class="line-btn" data-subnav="1" ${cur >= subs.length - 1 ? "disabled" : ""}>下一小问 ›</button>
+        </div>`;
     } else {
       bodyHtml = `<textarea class="short-input" id="shortInput" placeholder="可以先自己写一遍，再对照参考答案自评" ${revealed ? "disabled" : ""}>${esc(sel || "")}</textarea>
-        ${revealed ? "" : `<div class="row" style="margin-top:14px"><button class="primary-btn" data-reveal="1">看参考答案</button></div>`}`;
+        ${revealed
+        ? `<div class="row" style="margin-top:14px"><button class="line-btn" data-hide="1">收起答案</button></div>`
+        : `<div class="row" style="margin-top:14px"><button class="primary-btn" data-reveal="1">看参考答案</button></div>`}`;
     }
 
+    const anySubShown = isComplex(q) && Object.keys(P.revSub[q.id] || {}).some(k => P.revSub[q.id][k]);
+    const showFb = isComplex(q) ? (anySubShown || P.peek) : revealed;
     let fb = "";
-    if (revealed) {
+    if (showFb) {
       const ok = isSubjective(q) ? null : isCorrect(q, sel);
       const cls = ok === null ? "" : (ok ? "ok" : "bad");
       const head = P.peek && !P.revealed[q.id] ? "参考答案" : (ok === null ? "参考答案" : (ok ? "✓ 回答正确" : "✗ 回答错误"));
-      const ansTxt = isSubjective(q) ? esc(q.answer) : answerLabel(q);
+      const ansBlock = isComplex(q)
+        ? ""  // 小问的参考答案跟在各小问下面，这里不再重复整题答案
+        : `<div class="ansline"><b>正确答案：</b>${isSubjective(q) ? esc(q.answer) : answerLabel(q)}</div>`;
       const self = P.self && P.self[q.id];
       fb = `<div class="feedback ${cls}">
-        <div class="fhead">${head}</div>
-        <div class="ansline"><b>正确答案：</b>${ansTxt}</div>
+        ${isComplex(q) ? "" : `<div class="fhead">${head}</div>`}
+        ${ansBlock}
         ${isSubjective(q) ? `<div class="muted small" style="margin-top:6px">对照参考答案给自己评一下，便于统计薄弱点：</div>
         <div class="selfeval" data-selfeval="${q.id}">
           <button data-eval="full" class="${self === "full" ? "on" : ""}">基本会了</button>
@@ -353,14 +520,15 @@
     const card = `<div class="qcard drill-card">
       <div class="qhead">
         <div class="row" style="gap:10px">
-          <span class="tag blue">${TYPE_CN[q.type]}</span>
+          <span class="tag blue">${esc(typeName(q.type))}</span>
+          ${isComplex(q) && q.title ? `<span class="crumb2"><b>${esc(q.title)}</b></span>` : ""}
           <span class="crumb2">${esc(CNAME[q.chapter] || "")}${TNAME[q.topic] ? " · " + esc(TNAME[q.topic]) : ""}</span>
           ${DB.rec[q.id] ? (DB.rec[q.id].c === 1 ? `<span class="tag green">做过 · 对</span>` : `<span class="tag red">做过 · 错</span>`) : ""}
         </div>
         <button class="text-btn ${fav ? "on" : ""}" data-fav>${fav ? "★ 已收藏" : "☆ 收藏"}</button>
       </div>
       <div class="qbody">
-        <div class="qstem">${stemHtml(q)}</div>
+        ${stemBlock}
         ${bodyHtml}
         ${skip}
         ${fb}
@@ -412,18 +580,32 @@
       if (q.type === "multiple" && !v) return;
       commit(v, false);
     };
+    $$("[data-revsub]").forEach(b => b.onclick = () => {
+      const cur = subIndexOf(P.sub, q);
+      const m = P.revSub[q.id] = P.revSub[q.id] || {};
+      if (m[cur]) delete m[cur]; else { m[cur] = 1; P.sel[q.id] = JSON.stringify(collectSubs(P.sel[q.id])); }
+      render();
+    });
     const rv = $("[data-reveal]");
     if (rv) rv.onclick = () => {
       if (q.type === "fill") P.sel[q.id] = ($("#blankInput") || {}).value || "";
-      if (isSubjective(q)) P.sel[q.id] = ($("#shortInput") || {}).value || "";
+      if (isComplex(q)) P.sel[q.id] = JSON.stringify(collectSubs());
+      else if (isSubjective(q)) P.sel[q.id] = ($("#shortInput") || {}).value || "";
       P.revealed[q.id] = true;
       if (!isSubjective(q)) recordAnswer(q, P.sel[q.id]);
       render();
     };
+    $$("[data-hide]").forEach(b => b.onclick = () => { delete P.revealed[q.id]; render(); });
     const bi = $("#blankInput");
     if (bi) bi.onkeydown = e => { if (e.key === "Enter") { P.sel[q.id] = bi.value; commit(bi.value, false); } };
     const si = $("#shortInput");
     if (si) si.oninput = () => { P.sel[q.id] = si.value; };
+    $$("[data-sub]").forEach(t => t.oninput = () => { P.sel[q.id] = JSON.stringify(collectSubs(P.sel[q.id])); });
+    $$("[data-subnav]").forEach(b => b.onclick = () => {
+      const n = (q.subs || []).length;
+      P.sub[q.id] = Math.min(Math.max(subIndexOf(P.sub, q) + (+b.dataset.subnav), 0), n - 1);
+      render();
+    });
 
     const sev = $("[data-selfeval]");
     if (sev) $$("button", sev).forEach(b => b.onclick = () => {
@@ -447,355 +629,78 @@
     saveDB();
   }
 
-  /* ========== 测验模式 ========== */
-  const SPECS = {
-    quick: { key: "quick", name: "快速测", n: 20, mix: { single: 10, multiple: 3, judge: 4, fill: 3 }, minutes: 20, desc: "20 题 · 全客观题 · 拖完即评分" },
-    full: { key: "full", name: "全真卷", n: 51, mix: { single: 20, multiple: 8, judge: 10, fill: 10, short: 2, sql: 1 }, minutes: 90, desc: "51 题 · 含主观题 · 期末卷规格" }
-  };
-  let E = null;
-
-  function loadExam() {
-    try { const d = JSON.parse(localStorage.getItem(EXAM_KEY)); if (d && d.qs && d.qs.length) return d; } catch (e) { }
-    return null;
+  /* ========== 笔记本 ========== */
+  function noteNewId() { return "n" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36); }
+  const noteTitle = n => ((n.title || "").trim() || "无标题笔记");
+  function viewNotes() {
+    const m = (location.hash || "").match(/^#\/notes\/([\w-]+)/);
+    const cur = m ? (DB.notes || []).find(n => n.id === m[1]) : null;
+    return cur ? viewNoteEdit(cur) : viewNoteList();
   }
-  function saveExam() { try { localStorage.setItem(EXAM_KEY, JSON.stringify(E)); } catch (e) { } }
-  function clearExam() { E = null; try { localStorage.removeItem(EXAM_KEY); } catch (e) { } }
-
-  function pickBalanced(pool, n) {
-    if (pool.length <= n) return shuffle(pool.slice());
-    const by = {};
-    pool.forEach(q => { const k = q.chapter || "C00"; (by[k] = by[k] || []).push(q); });
-    Object.keys(by).forEach(k => shuffle(by[k]));
-    const keys = shuffle(Object.keys(by));
-    const out = [];
-    while (out.length < n && keys.some(k => by[k].length)) {
-      for (const k of keys) {
-        if (out.length >= n) break;
-        if (by[k].length) out.push(by[k].pop());
-      }
+  function viewNoteList() {
+    const list = (DB.notes || []).slice().sort((a, b) => (b.t || 0) - (a.t || 0));
+    return `<div class="note-top">
+        <h2>笔记本 <span class="muted small">${list.length} 篇 · 只存在本机浏览器</span></h2>
+        <button class="primary-btn" data-newnote>+ 新建笔记</button>
+      </div>
+      ${list.length ? `<div class="note-grid">${list.map(n => {
+      const body = String(n.body || "");
+      return `<a class="note-card" href="#/notes/${n.id}">
+          <b>${esc(noteTitle(n))}</b>
+          <p>${esc(body.slice(0, 150) || "（还没写内容）")}</p>
+          <span class="muted small">${fmtDate(n.t || Date.now())}${body.length > 150 ? " · 共 " + body.length + " 字" : ""}</span>
+        </a>`;
+    }).join("")}</div>` : `<div class="card pad empty-state"><b>还没有笔记</b>点右上角「+ 新建笔记」，随手记语法、易错点、自己的总结</div>`}`;
+  }
+  function viewNoteEdit(n) {
+    return `<div class="drill-top">
+        <a class="back" href="#/notes">‹ 全部笔记</a>
+        <span class="crumb">${esc(noteTitle(n))}</span>
+        <span class="spacer"></span>
+        <span class="muted small" id="noteSaved">已自动保存</span>
+      </div>
+      <div class="card note-edit" data-note="${n.id}">
+        <input class="note-title" id="noteTitle" placeholder="标题（选填）" value="${esc(n.title || "")}">
+        <textarea class="note-body" id="noteBody" placeholder="随便写：SQL 语法、错题原因、自己的总结……写多少都行，边写边存">${esc(n.body || "")}</textarea>
+        <div class="note-foot">
+          <span class="muted small">内容实时存进本机浏览器，关掉页面也不会丢</span>
+          <button class="line-btn" data-delnote="${n.id}">删除这篇</button>
+        </div>
+      </div>`;
+  }
+  function bindNotes() {
+    const nb = $("[data-newnote]");
+    if (nb) nb.onclick = () => {
+      const n = { id: noteNewId(), title: "", body: "", t: Date.now() };
+      DB.notes.unshift(n); saveDB();
+      location.hash = "#/notes/" + n.id; render();
+      const ti = $("#noteTitle"); if (ti) ti.focus();
+    };
+    const box = $(".note-edit");
+    if (box) {
+      const n = (DB.notes || []).find(x => x.id === box.dataset.note);
+      if (!n) return;
+      const ti = $("#noteTitle"), bo = $("#noteBody");
+      const stamp = () => {
+        const s = $("#noteSaved");
+        if (s) s.textContent = "已自动保存 · " + fmtDate(n.t);
+      };
+      const touch = () => {
+        n.title = ti.value; n.body = bo.value; n.t = Date.now();
+        saveDB(); stamp();
+        const crumb = $(".drill-top .crumb");
+        if (crumb) crumb.textContent = noteTitle(n);
+      };
+      if (ti) ti.oninput = touch;
+      if (bo) bo.oninput = touch;
+      stamp();
     }
-    return out;
-  }
-
-  function drawExam(specKey, topics) {
-    const spec = SPECS[specKey];
-    let pool = BANK.mysql;
-    if (topics && topics.length) pool = pool.filter(q => topics.includes(q.chapter));
-    const qs = [];
-    Object.keys(spec.mix).forEach(t => {
-      const need = spec.mix[t];
-      const cand = pool.filter(q => q.type === t && !qs.includes(q));
-      const got = pickBalanced(cand, need);
-      got.forEach(q => qs.push(q));
+    $$("[data-delnote]").forEach(b => b.onclick = () => {
+      askConfirm("删除这篇笔记？", () => {
+        DB.notes = (DB.notes || []).filter(x => x.id !== b.dataset.delnote);
+        saveDB(); location.hash = "#/notes"; render();
+      }, "删除", "删掉就找不回来了。");
     });
-    // 顺序：按题型固定顺序排列，符合真实卷面
-    const order = { single: 0, multiple: 1, judge: 2, fill: 3, short: 4, sql: 5 };
-    qs.sort((a, b) => (order[a.type] - order[b.type]));
-    return qs;
-  }
-
-  function startExam(specKey, topics) {
-    const qs = drawExam(specKey, topics);
-    if (!qs.length) { alert("该范围内题目不足"); return; }
-    E = { spec: specKey, topics: topics || [], qs: qs.map(q => q.id), ans: {}, self: {}, idx: 0, t0: Date.now(), submitted: false };
-    saveExam(); render();
-  }
-
-  function examQuestions() { return E ? E.qs.map(id => IDX[id]).filter(Boolean) : []; }
-
-  function gradeExam() {
-    const qs = examQuestions();
-    let total = 0, earned = 0;
-    const perType = {}, perTopic = {};
-    qs.forEach(q => {
-      const p = POINTS[q.type] || 2;
-      total += p;
-      let got = 0, ok = 0;
-      if (isSubjective(q)) {
-        const s = E.self[q.id];
-        got = s === "full" ? p : (s === "half" ? p / 2 : 0);
-        ok = s === "full" ? 1 : (s === "half" ? 0.5 : 0);
-      } else {
-        ok = isCorrect(q, E.ans[q.id]) ? 1 : 0;
-        got = ok ? p : 0;
-      }
-      earned += got;
-      const ty = perType[q.type] = perType[q.type] || { got: 0, total: 0, n: 0 };
-      ty.got += got; ty.total += p; ty.n++;
-      const tp = perTopic[q.chapter || "C00"] = perTopic[q.chapter || "C00"] || { got: 0, total: 0, n: 0 };
-      tp.got += got; tp.total += p; tp.n++;
-    });
-    return { total, earned, perType, perTopic, score: total ? Math.round(earned / total * 1000) / 10 : 0 };
-  }
-
-  function submitExam() {
-    const qs = examQuestions();
-    const un = qs.filter(q => !E.ans[q.id]).length;
-    askConfirm("确定交卷吗？", doSubmit, "交卷",
-      un ? `还有 ${un} 道题没有作答，交卷后才能查看答案与错题。` : "交卷后才能查看答案与错题解析。");
-  }
-
-  function doSubmit() {
-    E.submitted = true;
-    E.tEnd = Date.now();
-    // 落库：客观题自动判，主观题先记为 0，自评后更新
-    examQuestions().forEach(q => {
-      if (isSubjective(q)) {
-        DB.rec[q.id] = { u: E.ans[q.id] || "", c: E.self[q.id] === "full" ? 1 : 0, t: Date.now() };
-      } else {
-        const ok = isCorrect(q, E.ans[q.id]);
-        DB.rec[q.id] = { u: E.ans[q.id] || "", c: ok ? 1 : 0, t: Date.now() };
-      }
-    });
-    const g = gradeExam();
-    DB.exams.push({
-      ts: E.tEnd, spec: E.spec, n: E.qs.length, score: g.score,
-      used: E.tEnd - E.t0, topics: E.topics, detail: examQuestions().map(q => ({
-        id: q.id, type: q.type, ok: isSubjective(q) ? null : (isCorrect(q, E.ans[q.id]) ? 1 : 0)
-      }))
-    });
-    DB.exams = DB.exams.slice(-30);
-    saveDB(); saveExam(); render();
-  }
-
-  function viewExam() {
-    if (!E) E = loadExam();
-    if (E && E.submitted) return viewExamReport();
-    if (E && !E.submitted) return viewExamRunning();
-    return viewExamSetup();
-  }
-
-  function viewExamSetup() {
-    const topics = CHAPTERS.mysql.map(c => `<label class="switch"><input type="checkbox" name="etopic" value="${c.id}"> ${esc(c.name)}</label>`).join("");
-    return `<div class="card pad exam-setup">
-      <h2 style="font-size:19px">组一套卷子</h2>
-      <p class="muted small" style="margin:8px 0 0">题目从题库中随机抽取，并按知识板块尽量均衡覆盖。满分 100 分，交卷后才能查看答案与错题。</p>
-      <div class="form-row">
-        <label class="fl">卷面规格</label>
-        <div class="spec-cards">
-          ${Object.values(SPECS).map(s => `<button class="spec ${s.key === "quick" ? "on" : ""}" data-spec="${s.key}">
-            <b>${s.name}</b><span>${s.desc}</span>
-          </button>`).join("")}
-        </div>
-      </div>
-      <div class="form-row">
-        <label class="fl">考察范围（不选＝全部板块）</label>
-        <div class="switch-row" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px">${topics}</div>
-      </div>
-      <div class="row" style="margin-top:24px">
-        <button class="primary-btn" id="startExam">开始答题</button>
-        <span class="muted small">主观题交卷后自评计入总分</span>
-      </div>
-    </div>`;
-  }
-
-  function bindExamSetup() {
-    let spec = "quick";
-    $$("[data-spec]").forEach(b => b.onclick = () => {
-      spec = b.dataset.spec;
-      $$("[data-spec]").forEach(x => x.classList.toggle("on", x === b));
-    });
-    $("#startExam").onclick = () => {
-      const topics = $$('input[name="etopic"]:checked').map(x => x.value);
-      startExam(spec, topics);
-    };
-  }
-
-  function viewExamRunning() {
-    const qs = examQuestions();
-    const q = qs[E.idx];
-    const ans = E.ans[q.id];
-    let bodyHtml = "";
-    if (hasOptions(q)) {
-      bodyHtml = `<div class="opts">${q.options.map(o => {
-        const on = ans && String(ans).includes(o.k);
-        return `<button class="opt ${on ? "sel" : ""}" data-opt="${o.k}"><span class="k">${o.k}</span><span>${esc(o.t)}</span></button>`;
-      }).join("")}</div>${q.type === "multiple" ? `<div class="muted small" style="margin-top:10px">多选题：漏选或错选均不得分</div>` : ""}`;
-    } else if (q.type === "judge") {
-      bodyHtml = `<div class="judge-row">${["对", "错"].map(v => `<button class="judge-btn ${ans === v ? "sel" : ""}" data-judge="${v}">${v}</button>`).join("")}</div>`;
-    } else if (q.type === "fill") {
-      bodyHtml = `<input class="blank-input" id="blankInput" placeholder="填写答案" value="${esc(ans || "")}">`;
-    } else {
-      bodyHtml = `<textarea class="short-input" id="shortInput" placeholder="写出你的答案（交卷后对照参考答案自评）">${esc(ans || "")}</textarea>`;
-    }
-    const doneN = qs.filter(x => E.ans[x.id]).length;
-    const sheet = qs.map((x, i) => `<button class="as-cell ${E.ans[x.id] ? "done" : ""} ${i === E.idx ? "cur" : ""}" data-jump="${i}">${i + 1}</button>`).join("");
-    return `<div class="qcard">
-      <div class="qhead">
-        <div class="row">
-          <span class="tag blue">${TYPE_CN[q.type]}</span>
-          <span class="muted small">第 ${E.idx + 1} / ${qs.length} 题</span>
-          <span class="muted small">已答 ${doneN}</span>
-        </div>
-        <div class="row">
-          <span class="timer" id="examTimer">00:00</span>
-          <button class="line-btn" id="submitExam">交卷</button>
-        </div>
-      </div>
-      <div class="progress" style="border-radius:0"><i style="width:${(E.idx + 1) / qs.length * 100}%"></i></div>
-      <div class="qbody">
-        <div class="qstem">${stemHtml(q)}</div>
-        ${bodyHtml}
-      </div>
-      <div class="qactions">
-        <span class="muted small">答案自动保存，可随时关闭页面</span>
-        <div class="qnav">
-          <button class="line-btn" data-prev="1" ${E.idx === 0 ? "disabled" : ""}>上一题</button>
-          <button class="primary-btn" data-next="1" ${E.idx >= qs.length - 1 ? "disabled" : ""}>下一题</button>
-        </div>
-      </div>
-    </div>
-    <div class="card" style="margin-top:16px">
-      <div class="pad" style="padding-bottom:0"><b>答题卡</b> <span class="muted small">蓝色＝已答</span></div>
-      <div class="answer-sheet">${sheet}</div>
-    </div>`;
-  }
-
-  let timerHandle = null;
-  function bindExamRunning() {
-    const qs = examQuestions();
-    const q = qs[E.idx];
-    const sync = () => {
-      if (q.type === "fill") E.ans[q.id] = ($("#blankInput") || {}).value || "";
-      if (isSubjective(q)) E.ans[q.id] = ($("#shortInput") || {}).value || "";
-      saveExam();
-    };
-    $$("[data-opt]").forEach(b => b.onclick = () => {
-      const k = b.dataset.opt;
-      if (q.type === "multiple") {
-        const cur = new Set(String(E.ans[q.id] || "").split("").filter(Boolean));
-        cur.has(k) ? cur.delete(k) : cur.add(k);
-        E.ans[q.id] = Array.from(cur).sort().join("");
-      } else E.ans[q.id] = k;
-      saveExam(); render();
-    });
-    $$("[data-judge]").forEach(b => b.onclick = () => { E.ans[q.id] = b.dataset.judge; saveExam(); render(); });
-    const bi = $("#blankInput");
-    if (bi) bi.oninput = () => { E.ans[q.id] = bi.value; saveExam(); };
-    const si = $("#shortInput");
-    if (si) si.oninput = () => { E.ans[q.id] = si.value; saveExam(); };
-    $("[data-prev]").onclick = () => { if (E.idx > 0) { E.idx--; saveExam(); render(); } };
-    $("[data-next]").onclick = () => { if (E.idx < qs.length - 1) { E.idx++; saveExam(); render(); } };
-    $$("[data-jump]").forEach(b => b.onclick = () => { E.idx = +b.dataset.jump; saveExam(); render(); });
-    $("#submitExam").onclick = submitExam;
-
-    clearInterval(timerHandle);
-    const tick = () => {
-      const el = $("#examTimer");
-      if (!el || !E) { clearInterval(timerHandle); return; }
-      const ms = Date.now() - E.t0;
-      el.textContent = fmtTime(ms);
-      el.classList.toggle("warn", ms > SPECS[E.spec].minutes * 60000);
-    };
-    tick();
-    timerHandle = setInterval(tick, 1000);
-  }
-
-  function viewExamReport() {
-    const qs = examQuestions();
-    const g = gradeExam();
-    const used = (E.tEnd || Date.now()) - E.t0;
-    const subj = qs.filter(isSubjective);
-    const wrong = qs.filter(q => isSubjective(q) ? E.self[q.id] !== "full" : !isCorrect(q, E.ans[q.id]));
-    const grade = g.score >= 85 ? "优秀" : g.score >= 70 ? "良好" : g.score >= 60 ? "及格" : "需要再练";
-    const gradeColor = g.score >= 85 ? "var(--ok)" : g.score >= 60 ? "var(--warn)" : "var(--bad)";
-
-    const typeRows = TYPE_ORDER.filter(t => g.perType[t]).map(t => {
-      const v = g.perType[t], pct = Math.round(v.got / v.total * 100);
-      return `<div class="tbar"><span>${TYPE_CN[t]}（${v.n}题）</span>
-        <span class="track"><i class="${pct >= 80 ? "" : pct >= 60 ? "mid" : "low"}" style="width:${pct}%"></i></span>
-        <span class="muted">${pct}%</span></div>`;
-    }).join("");
-
-    const topicRows = Object.keys(g.perTopic).sort((a, b) => (g.perTopic[a].got / g.perTopic[a].total) - (g.perTopic[b].got / g.perTopic[b].total)).map(t => {
-      const v = g.perTopic[t], pct = Math.round(v.got / v.total * 100);
-      return `<div class="tbar"><span>${esc(CNAME[t] || t)}</span>
-        <span class="track"><i class="${pct >= 80 ? "" : pct >= 60 ? "mid" : "low"}" style="width:${pct}%"></i></span>
-        <span class="muted">${pct}%</span></div>`;
-    }).join("");
-
-    const selfBlock = subj.length ? `<div class="card" style="margin-top:16px">
-      <div class="pad" style="padding-bottom:6px"><b>主观题自评</b> <span class="muted small">对照参考答案给自己打分，分数会实时更新</span></div>
-      ${subj.map((q, i) => `<div class="list-item" style="cursor:default;flex-direction:column;align-items:stretch">
-          <div class="row" style="gap:8px"><span class="tag blue">${TYPE_CN[q.type]}</span><span class="tag">${esc(CNAME[q.chapter] || "")}${TNAME[q.topic] ? " · " + esc(TNAME[q.topic]) : ""}</span></div>
-          <p style="margin-top:8px"><b>${i + 1}.</b> ${stemHtml(q)}</p>
-          <div class="feedback" style="margin-top:10px">
-            <div class="ansline"><b>参考答案：</b>${esc(q.answer)}</div>
-            ${q.explain ? `<div class="ansline" style="margin-top:8px"><b>解析：</b>${esc(q.explain)}</div>` : ""}
-            <div class="selfeval" data-selfeval="${q.id}">
-              <button data-eval="full" class="${E.self[q.id] === "full" ? "on" : ""}">基本会了</button>
-              <button data-eval="half" class="${E.self[q.id] === "half" ? "on" : ""}">答出一半</button>
-              <button data-eval="none" class="${E.self[q.id] === "none" ? "on" : ""}">完全不会</button>
-            </div>
-          </div>
-        </div>`).join("")}
-    </div>` : "";
-
-    const wrongBlock = wrong.length ? `<div class="card" style="margin-top:16px">
-      <div class="pad" style="padding-bottom:6px"><b>答错的题（${wrong.length}）</b></div>
-      ${wrong.map(q => {
-      const ua = E.ans[q.id];
-      return `<div class="list-item" style="cursor:default;flex-direction:column;align-items:stretch">
-          <div class="row" style="gap:8px"><span class="tag red">${TYPE_CN[q.type]}</span><span class="tag">${esc(CNAME[q.chapter] || "")}${TNAME[q.topic] ? " · " + esc(TNAME[q.topic]) : ""}</span>
-          ${q.source ? `<span class="tag">${esc(q.source[0])}</span>` : `<span class="tag amber">平台自编题</span>`}</div>
-          <p style="margin-top:8px">${stemHtml(q)}</p>
-          ${hasOptions(q) ? `<div class="opts">${q.options.map(o => {
-        const right = String(q.answer).includes(o.k), mine = ua && String(ua).includes(o.k);
-        return `<div class="opt ${right ? "right" : mine ? "wrong" : "dim"}"><span class="k">${o.k}</span><span>${esc(o.t)}</span></div>`;
-      }).join("")}</div>` : ""}
-          <div class="feedback bad" style="margin-top:10px">
-            <div class="ansline"><b>你的答案：</b>${esc(ua || "（未作答）")}</div>
-            <div class="ansline"><b>正确答案：</b>${answerLabel(q)}</div>
-            ${q.explain ? `<div class="ansline" style="margin-top:8px"><b>解析：</b>${esc(q.explain)}</div>` : ""}
-          </div>
-        </div>`;
-    }).join("")}
-    </div>` : `<div class="card pad" style="margin-top:16px;text-align:center;color:var(--ok)"><b>全部答对，厉害。</b></div>`;
-
-    return `<div class="card">
-      <div class="score-hero">
-        <div><div class="score-num" style="color:${gradeColor}">${g.score}<small> / 100</small></div>
-          <div class="muted small" style="margin-top:8px">${SPECS[E.spec].name} · ${qs.length} 题 · 用时 ${fmtTime(used)}</div></div>
-        <div style="flex:1;min-width:200px">
-          <div class="row" style="gap:10px"><span class="tag ${g.score >= 60 ? "green" : "red"}">${grade}</span>
-            <span class="tag">正确答案 ${qs.filter(q => isSubjective(q) ? E.self[q.id] === "full" : isCorrect(q, E.ans[q.id])).length} 题</span>
-            <span class="tag red">错 ${wrong.length} 题</span></div>
-          <div class="topic-bars" style="margin-top:16px">${typeRows}</div>
-        </div>
-      </div>
-      <div class="qactions">
-        <button class="line-btn" id="closeExam">结束，回到测验首页</button>
-        <div class="qnav">
-          <button class="line-btn" id="redoWrong">错题重练</button>
-          <button class="primary-btn" id="againExam">再来一套</button>
-        </div>
-      </div>
-    </div>
-    <div class="card" style="margin-top:16px">
-      <div class="pad" style="padding-bottom:6px"><b>知识点得分（弱项在前）</b></div>
-      <div class="pad" style="padding-top:2px"><div class="topic-bars">${topicRows}</div></div>
-    </div>
-    ${selfBlock}
-    ${wrongBlock}`;
-  }
-
-  function bindExamReport() {
-    const sev = $$("[data-selfeval]");
-    sev.forEach(box => $$("button", box).forEach(b => b.onclick = () => {
-      const qid = box.dataset.selfeval;
-      E.self[qid] = b.dataset.eval;
-      DB.rec[qid] = { u: E.ans[qid] || "", c: b.dataset.eval === "full" ? 1 : 0, t: Date.now() };
-      saveDB(); saveExam(); render();
-    }));
-    const ce = $("#closeExam"); if (ce) ce.onclick = () => { clearExam(); render(); };
-    const ae = $("#againExam"); if (ae) ae.onclick = () => { clearExam(); render(); };
-    const rw = $("#redoWrong");
-    if (rw) rw.onclick = () => {
-      const wrongIds = examQuestions().filter(q => isSubjective(q) ? E.self[q.id] !== "full" : !isCorrect(q, E.ans[q.id])).map(q => q.id);
-      if (!wrongIds.length) { alert("没有错题"); return; }
-      P.fixed = wrongIds.map(id => IDX[id]).filter(Boolean);
-      clearExam(); location.hash = drillHref("fixed"); render();
-    };
   }
 
   /* ========== 错题本 ========== */
@@ -803,21 +708,22 @@
     const wrong = Object.keys(DB.rec).filter(id => DB.rec[id].c === 0 && IDX[id]).map(id => IDX[id]);
     if (!wrong.length) return `<div class="card pad empty-state"><b>错题本是空的</b>答错和自评「完全不会」的题会自动收进来</div>`;
     const byTopic = {};
-    wrong.forEach(q => (byTopic[q.chapter] = byTopic[q.chapter] || []).push(q));
+    wrong.forEach(q => { const k = q.chapter || "__none__"; (byTopic[k] = byTopic[k] || []).push(q); });
     return `<div class="row" style="margin-bottom:14px">
         <b>错题本</b><span class="muted small">共 ${wrong.length} 题</span>
         <button class="primary-btn" id="redoAll" style="margin-left:auto">全部重练</button>
         <button class="line-btn" id="clearWrong">清空错题</button>
       </div>
       ${Object.keys(byTopic).map(t => `<div class="card" style="margin-bottom:14px">
-        <div class="pad" style="padding-bottom:6px"><b>${esc(CNAME[t] || t)}</b> <span class="muted small">${byTopic[t].length} 题</span></div>
+        <div class="pad" style="padding-bottom:6px"><b>${t === "__none__" ? "未归类的复合大题" : esc(CNAME[t] || t)}</b> <span class="muted small">${byTopic[t].length} 题</span></div>
         ${byTopic[t].map(q => `<div class="list-item" style="flex-direction:column;align-items:stretch;cursor:default">
-          <div class="row" style="gap:8px"><span class="tag red">${TYPE_CN[q.type]}</span>
+          <div class="row" style="gap:8px"><span class="tag red">${esc(typeName(q.type))}</span>
             ${q.source ? `<span class="tag">${esc(q.source[0])}</span>` : `<span class="tag amber">平台自编题</span>`}</div>
-          <p style="margin-top:6px">${stemHtml(q)}</p>
+          <p style="margin-top:6px">${headHtml(q)}</p>
           <div class="feedback" style="margin-top:10px">
-            <div class="ansline"><b>你的答案：</b>${esc((DB.rec[q.id] || {}).u || "（未作答）")}</div>
-            <div class="ansline"><b>正确答案：</b>${answerLabel(q)}</div>
+            ${isComplex(q)
+          ? `<div class="ansline"><b>题目与参考答案：</b></div>${subsQaHtml(q)}`
+          : `<div class="ansline"><b>你的答案：</b>${esc((DB.rec[q.id] || {}).u || "（未作答）")}</div><div class="ansline"><b>正确答案：</b>${answerLabel(q)}</div>`}
             ${q.explain ? `<div class="ansline" style="margin-top:8px"><b>解析：</b>${esc(q.explain)}</div>` : ""}
           </div>
         </div>`).join("")}
@@ -859,23 +765,24 @@
         <div class="muted small" style="margin:-4px 0 8px 132px">已做 ${o.n} / ${o.total}</div>`;
     }).join("");
 
-    const exams = DB.exams.slice().reverse();
+    const loose = byTopic.C00;
+    const looseRow = loose ? (() => {
+      const pct = loose.n ? Math.round(loose.ok / loose.n * 100) : 0;
+      return `<div class="tbar"><span>未归类的复合大题</span>
+        <span class="track"><i class="${pct >= 80 ? "" : pct >= 60 ? "mid" : "low"}" style="width:${pct}%"></i></span>
+        <span class="muted small">${pct}%</span></div>
+        <div class="muted small" style="margin:-4px 0 8px 132px">已做 ${loose.n} / ${loose.total}</div>`;
+    })() : "";
+
     return `<div class="kpis" style="margin-top:0">
         <div class="kpi"><b>${answered}</b><span>累计已答</span></div>
         <div class="kpi"><b>${rate}%</b><span>正确率</span></div>
-        <div class="kpi"><b>${DB.exams.length}</b><span>测验次数</span></div>
+        <div class="kpi"><b>${(DB.notes || []).length}</b><span>笔记篇数</span></div>
         <div class="kpi"><b>${Object.keys(DB.fav).length}</b><span>收藏题目</span></div>
       </div>
       <div class="card" style="margin-top:16px">
         <div class="pad" style="padding-bottom:6px"><b>各知识板块掌握度</b> <span class="muted small">条形长度＝该板块正确率</span></div>
-        <div class="pad" style="padding-top:4px"><div class="topic-bars">${rows}</div></div>
-      </div>
-      <div class="card" style="margin-top:16px">
-        <div class="pad" style="padding-bottom:6px"><b>测验记录</b></div>
-        ${exams.length ? exams.map(e => `<div class="list-item" style="cursor:default">
-          <div class="li-main"><p>${SPECS[e.spec] ? SPECS[e.spec].name : "测验"} · ${e.n} 题 · 得分 <b style="color:${e.score >= 60 ? "var(--ok)" : "var(--bad)"}">${e.score}</b></p>
-            <div class="li-meta"><span>${fmtDate(e.ts)}</span><span>用时 ${fmtTime(e.used)}</span></div></div>
-        </div>`).join("") : `<div class="empty-state" style="padding:30px">还没有测验记录</div>`}
+        <div class="pad" style="padding-top:4px"><div class="topic-bars">${rows}${looseRow}</div></div>
       </div>
       <div class="row" style="margin-top:18px">
         <button class="line-btn" id="resetAll">清空我的全部记录</button>
@@ -886,9 +793,9 @@
     const b = $("#resetAll");
     if (b) b.onclick = () => {
       askConfirm("清空全部记录？", () => {
-        DB = { v: 1, rec: {}, fav: {}, exams: [] };
-        saveDB(); clearExam(); render();
-      }, "清空", "答题记录、错题本、测验成绩都会删除，且不可恢复。");
+        DB = { v: 1, rec: {}, fav: {}, notes: [] };
+        saveDB(); render();
+      }, "清空", "答题记录、错题本、笔记都会删除，且不可恢复。");
     };
   }
 
@@ -896,7 +803,7 @@
   const ROUTES = [
     [/^#\/practice/, "practice", viewCatalog, bindCatalog],
     [/^#\/drill/, "drill", viewDrill, bindDrill],
-    [/^#\/exam/, "exam", viewExam, null],
+    [/^#\/notes/, "notes", viewNotes, bindNotes],
     [/^#\/wrong/, "wrong", viewWrong, bindWrong],
     [/^#\/stats/, "stats", viewStats, bindStats],
     [/^#\//, "home", viewHome, null]
@@ -905,18 +812,11 @@
   function render() {
     const app = $("#app");
     let route = ROUTES.find(r => r[0].test(location.hash || "#/")) || ROUTES[ROUTES.length - 1];
-    if (route[1] === "exam") {
-      app.innerHTML = viewExam();
-      if (E && E.submitted) bindExamReport();
-      else if (E) bindExamRunning();
-    } else {
-      app.innerHTML = route[2]();
-      if (route[3]) route[3]();
-    }
-    const navKey = route[1] === "drill" ? "practice" : route[1];
+    app.innerHTML = route[2]();
+    if (route[3]) route[3]();
+    const navKey = route[1] === "drill" ? "practice" : (route[1] === "notes" ? "notes" : route[1]);
     $$(".nav a").forEach(a => a.classList.toggle("on", a.dataset.nav === navKey));
     $$("[data-go]").forEach(b => b.onclick = () => { location.hash = b.dataset.go; });
-    if (route[1] === "exam" && !E && $("#startExam")) bindExamSetup();
     window.scrollTo(0, 0);
   }
 

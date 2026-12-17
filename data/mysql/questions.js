@@ -1,21 +1,27 @@
 /* ============================================================
-   码题 · MySQL 题库（共 58 题）—— 可直接手工编辑，改完存盘刷新网页即生效
+   码题 · MySQL 题库（共 87 题）
    ------------------------------------------------------------
    每道题的字段：
      id       题目唯一编号，不能重复
-     type     single 单选 / multiple 多选 / judge 判断 / fill 填空 / short 简答 / sql SQL 大题
+     type     single 单选 / multiple 多选 / judge 判断 / fill 填空 /
+              short 简答 / sql SQL 大题 / complex 复合题（一个大题含多个小问）
      stem     题干文字，换行用 \n；题干里写 {{img}} 表示图片插在这个位置
+     title    复合题的大题名（如「五、SQL 程序填空题」），只有 complex 用
+     subs     复合题的小问数组：[{ no, stem, answer, chapter?, topic? }]
      img      选填，题目配图，路径相对站点根目录，如 "assets/img/xxx.png"
      options  选项，只有单选、多选才有，写法 { k: "A", t: "选项内容" }
      answer   单选 "C"；多选 "ACD"；判断 "对"/"错"；其余写参考答案文本
      explain  选填，解析；没有就整行不写
-     chapter  板块编号 C01~C11
-     topic    考点编号 C03-2
+     chapter  板块编号 C01~C11，复合题跨板块时写 null
+     topic    考点编号 C03-2，不好归到单一考点时写 null
      diff     难度 1~3
      source   [机构, 卷子名]；确认不了出处写 source: null
 
-   当前内容：中国农业大学《数据库系统原理及MySQL应用（第三版）》课程考试试题，
-   顺序与试卷一致，已逐题审核，后续可在各题后面继续追加。
+   当前内容（两套卷，共 87 题，均按原卷大题顺序排、已逐题人工审核）：
+     一~五 + 附：中国农业大学《数据库系统原理及MySQL应用（第三版）》课程考试试题（54 题）
+     六~九：全国计算机等级考试（NCRE）二级 MySQL 样题（33 题）
+   带多个小问的大题一律合并成一道复合题（type: complex），小问放在 subs 里，
+   不再按小问或题型拆成多道题。
 ============================================================ */
 window.QB_MYSQL = [
 
@@ -617,72 +623,39 @@ window.QB_MYSQL = [
   },
 
 
-  /* ===================== 五、SQL 程序填空题（共 5 题） ===================== */
+  /* ===================== 五、SQL 程序填空题（复合题）（共 1 题） ===================== */
 
   {
     id: "ca0051",
-    type: "sql",
-    stem: "【SQL 程序填空·学生选课系统】现有三张表：students(sid, sname, gender, dept)、courses(cid, cname, credit)、sc(sid, cid, score)。\n创建数据库 student_course_db，并在其中创建上述三张表；为 students 表的主键 sid 设置自动增长，为 sc 表创建外键，关联学生表和课程表。请补全下列语句中的空缺。\n\n-- 1.创建数据库\n______ student_course_db DEFAULT CHARACTER SET utf8mb4;\n-- 2.使用数据库\nUSE student_course_db;\n-- 3.创建学生表\nCREATE TABLE students (\n    sid INT ______ KEY AUTO_INCREMENT,\n    sname VARCHAR(20) NOT NULL,\n    gender CHAR(2),\n    dept VARCHAR(30)\n);\n-- 4.创建课程表\nCREATE TABLE courses (\n    cid INT PRIMARY KEY,\n    cname VARCHAR(40) NOT NULL,\n    credit DECIMAL(3, 1)\n);\n-- 5.创建选课成绩表，并定义外键\nCREATE TABLE sc (\n    sid INT,\n    cid INT,\n    score DECIMAL(5, 2),\n    PRIMARY KEY (sid, cid),          -- 联合主键\n    ______ (sid) ______ students(sid),\n    FOREIGN KEY (cid) ______ courses(cid)\n);",
-    answer: "① CREATE DATABASE\n② PRIMARY\n③ FOREIGN KEY\n④ REFERENCES\n⑤ REFERENCES",
-    chapter: "C02",
-    topic: "C02-1",
-    diff: 2,
-    source: ["中国农业大学","数据库系统原理及MySQL应用（第三版）课程考试试题"]
-  },
-
-  {
-    id: "ca0052",
-    type: "sql",
-    stem: "【SQL 程序填空·学生选课系统】students(sid, sname, gender, dept)、courses(cid, cname, credit)、sc(sid, cid, score)。\n查询“计算机科学系”每个学生的平均分，并列出平均分大于 85 分的学生学号、姓名和平均分，结果按平均分降序排列。请补全：\n\nSELECT s.sid, s.sname, ______ AS avg_score\nFROM students s\n______ sc ON s.sid = sc.sid\nWHERE s.dept = '计算机科学系'\n______ s.sid, s.sname\n______ avg_score > 85\n______ avg_score DESC;",
-    answer: "① AVG(sc.score)\n② JOIN（或 INNER JOIN）\n③ GROUP BY\n④ HAVING\n⑤ ORDER BY",
-    chapter: "C03",
-    topic: "C03-3",
-    diff: 2,
-    source: ["中国农业大学","数据库系统原理及MySQL应用（第三版）课程考试试题"]
-  },
-
-  {
-    id: "ca0053",
-    type: "sql",
-    stem: "【SQL 程序填空·学生选课系统】students(sid, sname, gender, dept)、courses(cid, cname, credit)、sc(sid, cid, score)。\n创建一个视图 v_cs_top_student，用于展示“计算机科学系”选修了“数据库原理”课程且成绩在 90 分以上的学生信息（学号、姓名、成绩）。请补全：\n\n______ v_cs_top_student AS\nSELECT s.sid, s.sname, sc.score\nFROM students s, sc, courses c\nWHERE s.sid = sc.sid\n    AND sc.cid = c.cid\n    AND s.dept = '计算机科学系'\n    AND c.cname = '数据库原理'\n    AND ______;\n-- 使用视图进行查询\nSELECT * FROM ______;",
-    answer: "① CREATE VIEW\n② sc.score >= 90\n③ v_cs_top_student",
-    chapter: "C06",
-    topic: "C06-1",
-    diff: 2,
-    source: ["中国农业大学","数据库系统原理及MySQL应用（第三版）课程考试试题"]
-  },
-
-  {
-    id: "ca0054",
-    type: "sql",
-    stem: "【SQL 程序填空·学生选课系统】courses(cid, cname, credit)。\n编写一个存储过程 sp_update_credit，用于更新指定课程编号的学分；如果更新后的学分小于 0，则回滚并提示错误。请补全：\n\nDELIMITER //\n______ sp_update_credit(IN course_id INT, IN new_credit DECIMAL(3,1))\nBEGIN\n    DECLARE EXIT HANDLER FOR SQLEXCEPTION\n    BEGIN\n        ROLLBACK;\n        SELECT '更新失败，数据回滚！' AS result;\n    END;\n    ______;\n    IF new_credit < 0 THEN\n        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '学分不能为负数';\n    END IF;\n    UPDATE courses SET credit = new_credit WHERE cid = course_id;\n    ______;\n    SELECT '学分更新成功！' AS result;\nEND //\nDELIMITER ;",
-    answer: "① CREATE PROCEDURE\n② START TRANSACTION\n③ COMMIT",
-    chapter: "C05",
-    topic: "C05-3",
-    diff: 3,
-    source: ["中国农业大学","数据库系统原理及MySQL应用（第三版）课程考试试题"]
-  },
-
-  {
-    id: "ca0055",
-    type: "sql",
-    stem: "【SQL 程序填空·学生选课系统】sc(sid, cid, score)、courses(cid, cname, credit, selected)。\n模拟一个学生退课的事务：从 sc 表中删除该学生的选课记录，并在 courses 表中将该课程的已选人数减 1。要求这两步操作在一个事务中完成。请补全：\n\n-- 开启事务\n______;\n-- 第一步：删除选课记录\nDELETE FROM sc WHERE sid = 1001 AND cid = 'C001';\n-- 第二步：更新课程已选人数\nUPDATE courses ______ selected = selected - 1 WHERE cid = 'C001';\n-- 提交事务\n______;\n-- 如果发生错误，可以执行：\n-- ROLLBACK;",
-    answer: "① START TRANSACTION（或 BEGIN）\n② SET\n③ COMMIT",
-    chapter: "C07",
-    topic: "C07-1",
+    type: "complex",
+    title: "五、SQL 程序填空题",
+    subs: [
+      { no: "1", stem: "【SQL 程序填空·学生选课系统】现有三张表：students(sid, sname, gender, dept)、courses(cid, cname, credit)、sc(sid, cid, score)。\n创建数据库 student_course_db，并在其中创建上述三张表；为 students 表的主键 sid 设置自动增长，为 sc 表创建外键，关联学生表和课程表。请补全下列语句中的空缺。\n\n-- 1.创建数据库\n______ student_course_db DEFAULT CHARACTER SET utf8mb4;\n-- 2.使用数据库\nUSE student_course_db;\n-- 3.创建学生表\nCREATE TABLE students (\n    sid INT ______ KEY AUTO_INCREMENT,\n    sname VARCHAR(20) NOT NULL,\n    gender CHAR(2),\n    dept VARCHAR(30)\n);\n-- 4.创建课程表\nCREATE TABLE courses (\n    cid INT PRIMARY KEY,\n    cname VARCHAR(40) NOT NULL,\n    credit DECIMAL(3, 1)\n);\n-- 5.创建选课成绩表，并定义外键\nCREATE TABLE sc (\n    sid INT,\n    cid INT,\n    score DECIMAL(5, 2),\n    PRIMARY KEY (sid, cid),          -- 联合主键\n    ______ (sid) ______ students(sid),\n    FOREIGN KEY (cid) ______ courses(cid)\n);", answer: "① CREATE DATABASE\n② PRIMARY\n③ FOREIGN KEY\n④ REFERENCES\n⑤ REFERENCES", chapter: "C02", topic: "C02-1" },
+      { no: "2", stem: "【SQL 程序填空·学生选课系统】students(sid, sname, gender, dept)、courses(cid, cname, credit)、sc(sid, cid, score)。\n查询“计算机科学系”每个学生的平均分，并列出平均分大于 85 分的学生学号、姓名和平均分，结果按平均分降序排列。请补全：\n\nSELECT s.sid, s.sname, ______ AS avg_score\nFROM students s\n______ sc ON s.sid = sc.sid\nWHERE s.dept = '计算机科学系'\n______ s.sid, s.sname\n______ avg_score > 85\n______ avg_score DESC;", answer: "① AVG(sc.score)\n② JOIN（或 INNER JOIN）\n③ GROUP BY\n④ HAVING\n⑤ ORDER BY", chapter: "C03", topic: "C03-3" },
+      { no: "3", stem: "【SQL 程序填空·学生选课系统】students(sid, sname, gender, dept)、courses(cid, cname, credit)、sc(sid, cid, score)。\n创建一个视图 v_cs_top_student，用于展示“计算机科学系”选修了“数据库原理”课程且成绩在 90 分以上的学生信息（学号、姓名、成绩）。请补全：\n\n______ v_cs_top_student AS\nSELECT s.sid, s.sname, sc.score\nFROM students s, sc, courses c\nWHERE s.sid = sc.sid\n    AND sc.cid = c.cid\n    AND s.dept = '计算机科学系'\n    AND c.cname = '数据库原理'\n    AND ______;\n-- 使用视图进行查询\nSELECT * FROM ______;", answer: "① CREATE VIEW\n② sc.score >= 90\n③ v_cs_top_student", chapter: "C06", topic: "C06-1" },
+      { no: "4", stem: "【SQL 程序填空·学生选课系统】courses(cid, cname, credit)。\n编写一个存储过程 sp_update_credit，用于更新指定课程编号的学分；如果更新后的学分小于 0，则回滚并提示错误。请补全：\n\nDELIMITER //\n______ sp_update_credit(IN course_id INT, IN new_credit DECIMAL(3,1))\nBEGIN\n    DECLARE EXIT HANDLER FOR SQLEXCEPTION\n    BEGIN\n        ROLLBACK;\n        SELECT '更新失败，数据回滚！' AS result;\n    END;\n    ______;\n    IF new_credit < 0 THEN\n        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '学分不能为负数';\n    END IF;\n    UPDATE courses SET credit = new_credit WHERE cid = course_id;\n    ______;\n    SELECT '学分更新成功！' AS result;\nEND //\nDELIMITER ;", answer: "① CREATE PROCEDURE\n② START TRANSACTION\n③ COMMIT", chapter: "C05", topic: "C05-3" },
+      { no: "5", stem: "【SQL 程序填空·学生选课系统】sc(sid, cid, score)、courses(cid, cname, credit, selected)。\n模拟一个学生退课的事务：从 sc 表中删除该学生的选课记录，并在 courses 表中将该课程的已选人数减 1。要求这两步操作在一个事务中完成。请补全：\n\n-- 开启事务\n______;\n-- 第一步：删除选课记录\nDELETE FROM sc WHERE sid = 1001 AND cid = 'C001';\n-- 第二步：更新课程已选人数\nUPDATE courses ______ selected = selected - 1 WHERE cid = 'C001';\n-- 提交事务\n______;\n-- 如果发生错误，可以执行：\n-- ROLLBACK;", answer: "① START TRANSACTION（或 BEGIN）\n② SET\n③ COMMIT", chapter: "C07", topic: "C07-1" }
+    ],
+    chapter: null,
+    topic: null,
     diff: 2,
     source: ["中国农业大学","数据库系统原理及MySQL应用（第三版）课程考试试题"]
   },
 
 
-  /* ===================== 附、综合应用题（共 3 题） ===================== */
+  /* ===================== 附、综合应用题（复合题）（共 3 题） ===================== */
 
   {
     id: "ca0056",
-    type: "short",
-    stem: "【综合应用题·房屋租赁管理系统】某房屋租赁公司拟开发一个管理系统，用于管理其持有的房屋、租客及员工信息。需求如下：\n1. 公司拥有多幢公寓楼，每幢公寓楼有唯一的楼编号和地址；每幢公寓楼中有多套公寓，每套公寓在楼内有唯一的编号（不同公寓楼内的公寓号可相同）；系统需记录每套公寓的卧室数和卫生间数。\n2. 员工和租客在系统中有唯一的编号（员工编号和租客编号）。\n3. 对于每个租客，系统需记录姓名、多个联系电话、一个银行账号（方便自动扣房租）、一个紧急联系人的姓名及联系电话。\n4. 系统需记录每个员工的姓名、类别、一个联系电话和月工资；员工类别可以是经理或维修工，也可兼任；每个经理可以管理多幢公寓楼，每幢公寓楼必须由一个经理管理；系统需记录每个维修工的业务技能（如水暖维修、电工、木工等）。\n5. 租客租赁公寓必须和公司签订租赁合同；一份租赁合同通常由一个或多个租客（合租）与该公寓楼的经理签订，一个租客也可租赁多套公寓；合同内容应包含签订日期、开始时间/租期、押金和月租金。\n【概念模型设计】\n根据需求阶段收集的信息，设计的实体联系图（不完整）如图 1-1 所示。\n{{img}}\n\n【逻辑结构设计】根据概念模型设计得出如下（不完整）关系模式：\n联系电话（电话号码，租客编号）\n租客（租客编号，姓名，银行账号，联系人姓名，联系人电话）\n员工（员工编号，姓名，联系电话，类别，月工资，（a））\n公寓楼（（b），地址，经理编号）\n公寓（楼编号，公寓号，卧室数，卫生间数）\n合同（合同编号，租客编号，楼编号，公寓号，经理编号，签订日期，起始日期，租期，（c），押金）\n\n【问题1】补充 E-R 图中“签约”联系所关联的实体及联系类型。\n【问题2】补充逻辑结构设计中的（a）（b）（c）三处空缺。\n【问题3】租期内公寓内设施如出现问题，租客可在系统中进行故障登记，填写故障描述，每项故障由系统自动生成唯一的故障编号，由公司派维修工进行维修，系统需记录每次维修的维修日期和维修内容。请根据此需求补充 E-R 图，并将所补充的 E-R 图内容转换为一个关系模式。",
+    type: "complex",
+    title: "试题一 · 房屋租赁管理系统",
+    stem: "【综合应用题·房屋租赁管理系统】某房屋租赁公司拟开发一个管理系统，用于管理其持有的房屋、租客及员工信息。需求如下：\n1. 公司拥有多幢公寓楼，每幢公寓楼有唯一的楼编号和地址；每幢公寓楼中有多套公寓，每套公寓在楼内有唯一的编号（不同公寓楼内的公寓号可相同）；系统需记录每套公寓的卧室数和卫生间数。\n2. 员工和租客在系统中有唯一的编号（员工编号和租客编号）。\n3. 对于每个租客，系统需记录姓名、多个联系电话、一个银行账号（方便自动扣房租）、一个紧急联系人的姓名及联系电话。\n4. 系统需记录每个员工的姓名、类别、一个联系电话和月工资；员工类别可以是经理或维修工，也可兼任；每个经理可以管理多幢公寓楼，每幢公寓楼必须由一个经理管理；系统需记录每个维修工的业务技能（如水暖维修、电工、木工等）。\n5. 租客租赁公寓必须和公司签订租赁合同；一份租赁合同通常由一个或多个租客（合租）与该公寓楼的经理签订，一个租客也可租赁多套公寓；合同内容应包含签订日期、开始时间/租期、押金和月租金。\n【概念模型设计】\n根据需求阶段收集的信息，设计的实体联系图（不完整）如图 1-1 所示。\n{{img}}\n\n【逻辑结构设计】根据概念模型设计得出如下（不完整）关系模式：\n联系电话（电话号码，租客编号）\n租客（租客编号，姓名，银行账号，联系人姓名，联系人电话）\n员工（员工编号，姓名，联系电话，类别，月工资，（a））\n公寓楼（（b），地址，经理编号）\n公寓（楼编号，公寓号，卧室数，卫生间数）\n合同（合同编号，租客编号，楼编号，公寓号，经理编号，签订日期，起始日期，租期，（c），押金）",
     img: "assets/img/caun-er-t1.png",
-    answer: "【问题1】签约联系关联的实体为：租客、员工（经理）和公寓；联系类型为多对多对多（M:N:P）。\n\n【问题2】(a) 技能；(b) 楼编号；(c) 月租金。\n\n【问题3】新增关系模式：\n故障维修（故障编号，故障描述，登记日期，维修工编号，维修日期，维修内容，租客编号，楼编号，公寓号）\n主键：（故障编号，维修日期）\n外键：维修工编号 引用 员工（员工编号）；租客编号 引用 租客（租客编号）；（楼编号，公寓号）引用 公寓（楼编号，公寓号）。",
+    subs: [
+      { no: "1", stem: "【问题1】补充 E-R 图中“签约”联系所关联的实体及联系类型。", answer: "【问题1】签约联系关联的实体为：租客、员工（经理）和公寓；联系类型为多对多对多（M:N:P）。" },
+      { no: "2", stem: "【问题2】补充逻辑结构设计中的（a）（b）（c）三处空缺。", answer: "【问题2】(a) 技能；(b) 楼编号；(c) 月租金。" },
+      { no: "3", stem: "【问题3】租期内公寓内设施如出现问题，租客可在系统中进行故障登记，填写故障描述，每项故障由系统自动生成唯一的故障编号，由公司派维修工进行维修，系统需记录每次维修的维修日期和维修内容。请根据此需求补充 E-R 图，并将所补充的 E-R 图内容转换为一个关系模式。", answer: "【问题3】新增关系模式：\n故障维修（故障编号，故障描述，登记日期，维修工编号，维修日期，维修内容，租客编号，楼编号，公寓号）\n主键：（故障编号，维修日期）\n外键：维修工编号 引用 员工（员工编号）；租客编号 引用 租客（租客编号）；（楼编号，公寓号）引用 公寓（楼编号，公寓号）。" }
+    ],
     chapter: "C10",
     topic: "C10-3",
     diff: 3,
@@ -691,9 +664,14 @@ window.QB_MYSQL = [
 
   {
     id: "ca0057",
-    type: "short",
-    stem: "【综合应用题·公益救助基金会信息系统】需求如下：\n1. 任何一个实名认证的个人或公益机构都可以发起一项公益救助活动，基金会需记录发起者信息。个人发起者需记录姓名、身份证号和一部电话号码；公益机构需记录机构名称、统一社会信用代码、一部电话号码、唯一的法人代表身份证号和法人代表姓名；一个自然人可以是多个机构的法人代表。\n2. 公益救助活动需提供详实资料供基金会审核，包括被捐助人姓名、身份证号、一部电话号码、家庭住址。\n3. 基金会审核并确认项目后，发起者可公开宣传并募捐，款项进入基金会账户。\n4. 发起者开展救助行动，基金会根据被捐助人提供的医疗发票或其它信息，直接将所筹款项支付给被捐助者。\n5. 救助发起者针对任一被捐助者的公益活动只能开展一次。\n\n【逻辑结构设计】\n公益活动（发起者编号，被捐助者身份证号，发起者电话号码，发起时间，结束时间，募捐金额），其中个人发起者的发起者编号为身份证号，机构发起者的发起者编号为统一社会信用代码。\n个人发起者（姓名，身份证号，电话号码）\n机构发起者（机构名称，统一社会信用代码，电话号码，法人代表身份证号，法人代表姓名）\n被捐助者（姓名，身份证号，电话号码，家庭住址）\n\n【问题1】对关系“机构发起者”：⑴ 列出所有候选键；⑵ 判断是否为 3NF，并用 100 字以内文字说明理由；⑶ 将其分解为 BCNF，关系名依次为机构发起者1、机构发起者2……并标出各关系模式的主键。\n【问题2】对关系“公益活动”：⑴ 列出所有候选键；⑵ 判断是否为 2NF，并用 100 字以内文字说明理由；⑶ 将其分解为 BCNF，关系名依次为公益活动1、公益活动2……并标出各关系模式的主键。\n【问题3】基金会可将所筹款项支付给被捐助者，且可以存在分期多次支付的情况。为统计所筹款项的支付情况（详细金额和时间），请增加“支付记录”关系模式，并用 100 字以内文字简要叙述解决方案。",
-    answer: "【问题1】⑴ 候选键：统一社会信用代码。\n⑵ 不是 3NF。因为存在传递函数依赖：统一社会信用代码 → 法人代表身份证号，法人代表身份证号 → 法人代表姓名，所以法人代表姓名传递依赖于统一社会信用代码。\n⑶ 机构发起者1（统一社会信用代码，机构名称，电话号码，法人代表身份证号）\n　　机构发起者2（法人代表身份证号，法人代表姓名）\n\n【问题2】⑴ 候选键：（发起者编号，被捐助者身份证号）。\n⑵ 不是 2NF。因为存在部分函数依赖：发起者电话号码依赖于发起者编号（候选键的一部分），而不完全依赖于整个候选键。\n⑶ 公益活动1（发起者编号，被捐助者身份证号，发起时间，结束时间，募捐金额）\n　　公益活动2（发起者编号，发起者电话号码）\n\n【问题3】新增支付记录关系模式：\n支付记录（支付记录编号，发起者编号，被捐助者身份证号，支付金额，支付日期）\n主键为支付记录编号，外键（发起者编号，被捐助者身份证号）引用公益活动。通过该关系记录每次支付的金额和日期，从而统计总支付情况。",
+    type: "complex",
+    title: "试题二 · 公益救助基金会信息系统",
+    stem: "【综合应用题·公益救助基金会信息系统】需求如下：\n1. 任何一个实名认证的个人或公益机构都可以发起一项公益救助活动，基金会需记录发起者信息。个人发起者需记录姓名、身份证号和一部电话号码；公益机构需记录机构名称、统一社会信用代码、一部电话号码、唯一的法人代表身份证号和法人代表姓名；一个自然人可以是多个机构的法人代表。\n2. 公益救助活动需提供详实资料供基金会审核，包括被捐助人姓名、身份证号、一部电话号码、家庭住址。\n3. 基金会审核并确认项目后，发起者可公开宣传并募捐，款项进入基金会账户。\n4. 发起者开展救助行动，基金会根据被捐助人提供的医疗发票或其它信息，直接将所筹款项支付给被捐助者。\n5. 救助发起者针对任一被捐助者的公益活动只能开展一次。\n\n【逻辑结构设计】\n公益活动（发起者编号，被捐助者身份证号，发起者电话号码，发起时间，结束时间，募捐金额），其中个人发起者的发起者编号为身份证号，机构发起者的发起者编号为统一社会信用代码。\n个人发起者（姓名，身份证号，电话号码）\n机构发起者（机构名称，统一社会信用代码，电话号码，法人代表身份证号，法人代表姓名）\n被捐助者（姓名，身份证号，电话号码，家庭住址）",
+    subs: [
+      { no: "1", stem: "【问题1】对关系“机构发起者”：⑴ 列出所有候选键；⑵ 判断是否为 3NF，并用 100 字以内文字说明理由；⑶ 将其分解为 BCNF，关系名依次为机构发起者1、机构发起者2……并标出各关系模式的主键。", answer: "【问题1】⑴ 候选键：统一社会信用代码。\n⑵ 不是 3NF。因为存在传递函数依赖：统一社会信用代码 → 法人代表身份证号，法人代表身份证号 → 法人代表姓名，所以法人代表姓名传递依赖于统一社会信用代码。\n⑶ 机构发起者1（统一社会信用代码，机构名称，电话号码，法人代表身份证号）\n　　机构发起者2（法人代表身份证号，法人代表姓名）" },
+      { no: "2", stem: "【问题2】对关系“公益活动”：⑴ 列出所有候选键；⑵ 判断是否为 2NF，并用 100 字以内文字说明理由；⑶ 将其分解为 BCNF，关系名依次为公益活动1、公益活动2……并标出各关系模式的主键。", answer: "【问题2】⑴ 候选键：（发起者编号，被捐助者身份证号）。\n⑵ 不是 2NF。因为存在部分函数依赖：发起者电话号码依赖于发起者编号（候选键的一部分），而不完全依赖于整个候选键。\n⑶ 公益活动1（发起者编号，被捐助者身份证号，发起时间，结束时间，募捐金额）\n　　公益活动2（发起者编号，发起者电话号码）" },
+      { no: "3", stem: "【问题3】基金会可将所筹款项支付给被捐助者，且可以存在分期多次支付的情况。为统计所筹款项的支付情况（详细金额和时间），请增加“支付记录”关系模式，并用 100 字以内文字简要叙述解决方案。", answer: "【问题3】新增支付记录关系模式：\n支付记录（支付记录编号，发起者编号，被捐助者身份证号，支付金额，支付日期）\n主键为支付记录编号，外键（发起者编号，被捐助者身份证号）引用公益活动。通过该关系记录每次支付的金额和日期，从而统计总支付情况。" }
+    ],
     chapter: "C11",
     topic: "C11-4",
     diff: 3,
@@ -702,13 +680,437 @@ window.QB_MYSQL = [
 
   {
     id: "ca0058",
-    type: "short",
-    stem: "【综合应用题·自动售货机商品管理系统】某公司要对其投放的自动售货机建立商品管理系统，数据库的部分关系模式如下：\n售货机 VEM(VEMno, Location)：售货机编号、部署地点；\n商品 GOODS(Gno, Brand, Price)：商品编号、品牌名、价格；\n销售单 SALES(Sno, VEMno, Gno, SDate, STime)：销售号、售货机编号、商品编号、日期、时间；\n缺货单 OOS(VEMno, Gno, SDate, STime)：售货机编号、商品编号、日期、时间。\n业务规则：(1) 售货机摆放固定种类的商品，售货机内每种商品最多可以储存 10 件，管理员在每天结束时把售出商品补全；(2) 每售出一件商品，就自动向销售单中添加一条销售记录；如果一天内某个售货机上某种商品的销售记录达到 10 条，则表明该售货机上该商品已售完，需要通知系统立即补货，通过自动向缺货单中添加一条缺货记录来实现。\n请把下面 SQL 语句中 (a)~(o) 的空缺补全。\n\n【问题1】创建销售单表，要求指定关系的主码和外码约束。\nCREATE TABLE SALES (\n    Sno    CHAR(8)   (a)\n    VEMno  CHAR(5)   (b)\n    Gno    CHAR(8)   (c)\n    SDate  DATE,\n    STime  TIME);\n\n【问题2】创建销售记录详单视图 SALES_Detail，按日期统计每个售货机上各种商品的销售数量，属性有 VEMno、Location、Gno、Brand、Price、amount 和 SDate。为方便实现，先建立视图 SALES_Total，再利用 SALES_Total 完成 SALES_Detail 的定义。\nCREATE VIEW SALES_Total (VEMno, Gno, SDate, amount) AS\nSELECT VEMno, Gno, SDate, count(*)\nFROM SALES\nGROUP BY (d);\nCREATE VIEW (e) AS\nSELECT VEM.VEMno, Location, GOODS.Gno, Brand, Price, amount, SDate\nFROM VEM, GOODS, SALES_Total\nWHERE (f) AND (g);\n\n【问题3】用触发器实现缺货单的自动维护（GetTime() 获取当前时间）。\nCREATE (h) OOS_TRG AFTER (i)\n    ON SALES\nREFERENCING new row AS nrow\nFOR EACH ROW\nBEGIN\n    INSERT INTO OOS\n    SELECT SALES.VEMno, (j), GetTime()\n    FROM SALES\n    WHERE SALES.VEMno = nrow.VEMno AND SALES.Gno = nrow.Gno\n      AND SALES.SDate = nrow.SDate\n    GROUP BY SALES.VEMno, SALES.Gno, SALES.SDate\n    HAVING count(*) > 0 AND mod(count(*), 10) = 0;\nEND\n\n【问题4】查询当天销售最多的商品编号、品牌和数量（GetDate() 获取当天日期）。\nSELECT GOODS.Gno, Brand, (k)\nFROM GOODS, SALES\nWHERE GOODS.Gno = SALES.Gno AND SDate = GetDate()\nGROUP BY (l)\nHAVING (m) (SELECT count(*)\n            FROM SALES\n            WHERE SDate = GetDate()\n            GROUP BY Gno);\n\n【问题5】查询一件都没有售出的所有商品编号和品牌。\nSELECT Gno, Brand\nFROM GOODS\nWHERE Gno (n) (SELECT DISTINCT Gno\n               FROM (o));",
-    answer: "【问题1】\n(a) PRIMARY KEY,\n(b) REFERENCES VEM(VEMno),\n(c) REFERENCES GOODS(Gno)\n【问题2】\n(d) VEMno, Gno, SDate\n(e) SALES_Detail\n(f) VEM.VEMno = SALES_Total.VEMno\n(g) GOODS.Gno = SALES_Total.Gno\n【问题3】\n(h) TRIGGER\n(i) INSERT\n(j) SALES.Gno\n【问题4】\n(k) count(*)\n(l) GOODS.Gno, Brand\n(m) >= ALL\n【问题5】\n(n) NOT IN\n(o) SALES",
+    type: "complex",
+    title: "试题三 · 自动售货机商品管理系统",
+    stem: "【综合应用题·自动售货机商品管理系统】某公司要对其投放的自动售货机建立商品管理系统，数据库的部分关系模式如下：\n售货机 VEM(VEMno, Location)：售货机编号、部署地点；\n商品 GOODS(Gno, Brand, Price)：商品编号、品牌名、价格；\n销售单 SALES(Sno, VEMno, Gno, SDate, STime)：销售号、售货机编号、商品编号、日期、时间；\n缺货单 OOS(VEMno, Gno, SDate, STime)：售货机编号、商品编号、日期、时间。\n业务规则：(1) 售货机摆放固定种类的商品，售货机内每种商品最多可以储存 10 件，管理员在每天结束时把售出商品补全；(2) 每售出一件商品，就自动向销售单中添加一条销售记录；如果一天内某个售货机上某种商品的销售记录达到 10 条，则表明该售货机上该商品已售完，需要通知系统立即补货，通过自动向缺货单中添加一条缺货记录来实现。\n请把下面 SQL 语句中 (a)~(o) 的空缺补全。",
+    subs: [
+      { no: "1", stem: "【问题1】创建销售单表，要求指定关系的主码和外码约束。\nCREATE TABLE SALES (\n    Sno    CHAR(8)   (a)\n    VEMno  CHAR(5)   (b)\n    Gno    CHAR(8)   (c)\n    SDate  DATE,\n    STime  TIME);", answer: "【问题1】\n(a) PRIMARY KEY,\n(b) REFERENCES VEM(VEMno),\n(c) REFERENCES GOODS(Gno)" },
+      { no: "2", stem: "【问题2】创建销售记录详单视图 SALES_Detail，按日期统计每个售货机上各种商品的销售数量，属性有 VEMno、Location、Gno、Brand、Price、amount 和 SDate。为方便实现，先建立视图 SALES_Total，再利用 SALES_Total 完成 SALES_Detail 的定义。\nCREATE VIEW SALES_Total (VEMno, Gno, SDate, amount) AS\nSELECT VEMno, Gno, SDate, count(*)\nFROM SALES\nGROUP BY (d);\nCREATE VIEW (e) AS\nSELECT VEM.VEMno, Location, GOODS.Gno, Brand, Price, amount, SDate\nFROM VEM, GOODS, SALES_Total\nWHERE (f) AND (g);", answer: "【问题2】\n(d) VEMno, Gno, SDate\n(e) SALES_Detail\n(f) VEM.VEMno = SALES_Total.VEMno\n(g) GOODS.Gno = SALES_Total.Gno" },
+      { no: "3", stem: "【问题3】用触发器实现缺货单的自动维护（GetTime() 获取当前时间）。\nCREATE (h) OOS_TRG AFTER (i)\n    ON SALES\nREFERENCING new row AS nrow\nFOR EACH ROW\nBEGIN\n    INSERT INTO OOS\n    SELECT SALES.VEMno, (j), GetTime()\n    FROM SALES\n    WHERE SALES.VEMno = nrow.VEMno AND SALES.Gno = nrow.Gno\n      AND SALES.SDate = nrow.SDate\n    GROUP BY SALES.VEMno, SALES.Gno, SALES.SDate\n    HAVING count(*) > 0 AND mod(count(*), 10) = 0;\nEND", answer: "【问题3】\n(h) TRIGGER\n(i) INSERT\n(j) SALES.Gno" },
+      { no: "4", stem: "【问题4】查询当天销售最多的商品编号、品牌和数量（GetDate() 获取当天日期）。\nSELECT GOODS.Gno, Brand, (k)\nFROM GOODS, SALES\nWHERE GOODS.Gno = SALES.Gno AND SDate = GetDate()\nGROUP BY (l)\nHAVING (m) (SELECT count(*)\n            FROM SALES\n            WHERE SDate = GetDate()\n            GROUP BY Gno);", answer: "【问题4】\n(k) count(*)\n(l) GOODS.Gno, Brand\n(m) >= ALL" },
+      { no: "5", stem: "【问题5】查询一件都没有售出的所有商品编号和品牌。\nSELECT Gno, Brand\nFROM GOODS\nWHERE Gno (n) (SELECT DISTINCT Gno\n               FROM (o));", answer: "【问题5】\n(n) NOT IN\n(o) SALES" }
+    ],
     chapter: "C03",
     topic: "C03-5",
     diff: 3,
     source: ["中国农业大学","数据库系统原理及MySQL应用（第三版）课程考试试题"]
+  },
+
+  /* ===================== 六~九、全国计算机等级考试（NCRE）二级 MySQL 样题（共 33 题） ===================== */
+  /* 来源：02_NCRE二级MySQL_样题及参考答案_官方.pdf；顺序与样卷一致，已逐题人工审核。 */
+
+  /* ===================== 六、NCRE 样题 · 单项选择（共 30 题） ===================== */
+
+  {
+    id: "ca0059",
+    type: "single",
+    stem: "数据库系统的核心是（ ）。",
+    options: [{ k: "A", t: "数据模型" }, { k: "B", t: "数据库管理系统" }, { k: "C", t: "数据库" }, { k: "D", t: "数据库管理员" }],
+    answer: "B",
+    chapter: "C01",
+    topic: "C01-2",
+    diff: 1,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0060",
+    type: "single",
+    stem: "E-R 图一般用于建立数据库的（ ）。",
+    options: [{ k: "A", t: "概念模型" }, { k: "B", t: "逻辑模型" }, { k: "C", t: "物理模型" }, { k: "D", t: "结构模型" }],
+    answer: "A",
+    chapter: "C10",
+    topic: "C10-2",
+    diff: 1,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0061",
+    type: "single",
+    stem: "设计数据库的关系模式属于数据库设计的（ ）。",
+    options: [{ k: "A", t: "需求分析" }, { k: "B", t: "概念结构设计" }, { k: "C", t: "逻辑结构设计" }, { k: "D", t: "物理结构设计" }],
+    answer: "C",
+    chapter: "C10",
+    topic: "C10-3",
+    diff: 1,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0062",
+    type: "single",
+    stem: "DBMS 的中文含义是（ ）。",
+    options: [{ k: "A", t: "数据库" }, { k: "B", t: "数据库管理员" }, { k: "C", t: "数据库系统" }, { k: "D", t: "数据库管理系统" }],
+    answer: "D",
+    chapter: "C01",
+    topic: "C01-2",
+    diff: 1,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0063",
+    type: "single",
+    stem: "以下不属于数据库管理与控制功能的是（ ）。",
+    options: [{ k: "A", t: "数据结构化" }, { k: "B", t: "安全性" }, { k: "C", t: "故障恢复" }, { k: "D", t: "并发控制" }],
+    answer: "A",
+    chapter: "C01",
+    topic: "C01-2",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0064",
+    type: "single",
+    stem: "在关系 R 中，属性 A 不是主键，而是另一个关系 S 的主键，则在 R 中，属性 A 是（ ）。",
+    options: [{ k: "A", t: "R 的复合主键" }, { k: "B", t: "R 的外键" }, { k: "C", t: "S 的候选键" }, { k: "D", t: "S 的外键" }],
+    answer: "B",
+    chapter: "C04",
+    topic: "C04-5",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0065",
+    type: "single",
+    stem: "执行语句：\nSELECT ABS(-5),FLOOR(-2);\n以下执行结果正确的是（ ）。",
+    options: [{ k: "A", t: "5，2" }, { k: "B", t: "-5，2" }, { k: "C", t: "-5，-2" }, { k: "D", t: "5，-2" }],
+    answer: "D",
+    chapter: "C05",
+    topic: "C05-1",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0066",
+    type: "single",
+    stem: "设语句：\nALTER TABLE tb_student\n  CHANGE COLUMN birthday age TINYINT NULL DEFAULT 18;\n以下关于该语句的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "设定字段的默认值为 18" }, { k: "B", t: "语句中的 CHANGE 可以用 ALTER 替换" }, { k: "C", t: "语句中的 CHANGE 可以用 MODIFY 替换" }, { k: "D", t: "birthday 是新的字段名" }],
+    answer: "A",
+    chapter: "C02",
+    topic: "C02-1",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0067",
+    type: "single",
+    stem: "设语句：\nCREATE TABLE tb_student(\n  studentNo CHAR(10) NOT NULL PRIMARY KEY,\n  studentName VARCHAR(20) NOT NULL,\n  classNo CHAR(6),\n  CONSTRAINT FK_student FOREIGN KEY(classNo) REFERENCES tb_class(classNo));\n关于该语句，以下叙述中正确的是（ ）。",
+    options: [{ k: "A", t: "classNo 是 tb_class 表的外键" }, { k: "B", t: "tb_student 的主键是（studentNo，classNo）" }, { k: "C", t: "在 tb_student 表中，classNo 可以取空值" }, { k: "D", t: "tb_student 表上没有建立索引" }],
+    answer: "C",
+    chapter: "C02",
+    topic: "C02-2",
+    diff: 3,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0068",
+    type: "single",
+    stem: "执行如下语句：\nSELECT studentNo AS 姓名, YEAR(NOW())-YEAR(birthday) 年龄\nFROM tb_student;\n以下叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "查询结果包含两列：姓名、年龄" }, { k: "B", t: "语法有错，应该是 YEAR(NOW()-birthday)" }, { k: "C", t: "语法有错，别名“年龄”之前必须有 AS" }, { k: "D", t: "birthday 可以是数值字段" }],
+    answer: "A",
+    chapter: "C03",
+    topic: "C03-1",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0069",
+    type: "single",
+    stem: "设如下查询表达式：\nbirthday BETWEEN '2023-01-01' AND '2023-12-31'\n与上述表达式作用相同的是（ ）。",
+    options: [{ k: "A", t: "birthday > '2023-01-01' AND birthday < '2023-12-31'" }, { k: "B", t: "birthday >= '2023-01-01' AND birthday <= '2023-12-31'" }, { k: "C", t: "birthday > 2023-01-01 AND birthday < 2023-12-31" }, { k: "D", t: "birthday >= 2023-01-01 AND birthday <= 2023-12-31" }],
+    answer: "B",
+    chapter: "C03",
+    topic: "C03-2",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0070",
+    type: "single",
+    stem: "若要检索 studentName 字段值包含“林”的记录，查询表达式是（ ）。",
+    options: [{ k: "A", t: "studentName LIKE '_林_'" }, { k: "B", t: "studentName LIKE '林%'" }, { k: "C", t: "studentName LIKE '%林%'" }, { k: "D", t: "studentName LIKE '%林'" }],
+    answer: "C",
+    chapter: "C03",
+    topic: "C03-2",
+    diff: 1,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0071",
+    type: "single",
+    stem: "设选课表 tb_score（studentNo，courseNo，score），表中各字段含义分别是学号、课程号、成绩。若要查询选修 2 门（含 2 门）以上课程且成绩大于 88 分的学号及课程数，下列语句正确的是（ ）。",
+    options: [{ k: "A", t: "SELECT studentNo ,count(*) FROM tb_score WHERE score>88 AND count(*)>=2 GROUP BY studentNo;" }, { k: "B", t: "SELECT studentNo ,count(*) FROM tb_score WHERE score>88 GROUP BY courseNo HAVING count(*)>=2;" }, { k: "C", t: "SELECT studentNo ,count(*) FROM tb_score WHERE score>88 GROUP BY studentNo HAVING count(*)>=2;" }, { k: "D", t: "SELECT studentNo ,count(*) FROM tb_score WHERE score>88 AND count(*)>=2 GROUP BY courseNo;" }],
+    answer: "C",
+    chapter: "C03",
+    topic: "C03-3",
+    diff: 3,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0072",
+    type: "single",
+    stem: "学生表 tb_student 记录所有学生信息，选课表 tb_score 记录学生选课及成绩。若要查询所有学生及选修课程的情况，包括没有选修课程的学生情况，应该采用的连接操作是（ ）。",
+    options: [{ k: "A", t: "tb_student INNER JOIN tb_score" }, { k: "B", t: "tb_student NATURAL JOIN tb_score" }, { k: "C", t: "tb_student JOIN tb_score" }, { k: "D", t: "tb_student LEFT JOIN tb_score" }],
+    answer: "D",
+    chapter: "C03",
+    topic: "C03-4",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0073",
+    type: "single",
+    stem: "创建 tb_student 表的语句如下：\nCREATE TABLE tb_student(\n  studentNo CHAR(10) NOT NULL PRIMARY KEY,\n  studentName VARCHAR(20) NULL,\n  birthday DATE NULL,\n  classNo CHAR(10) NULL) ;\n各字段含义分别是：学号、姓名、出生日期及班号。以下能够正确向 tb_student 表插入数据的语句是（ ）。",
+    options: [{ k: "A", t: "INSERT INTO tb_student VALUES('S100','张平',2000-01-01,'C01');" }, { k: "B", t: "INSERT INTO tb_student(studentNo,studentName) VALUES('S200','李平');" }, { k: "C", t: "INSERT INTO tb_student VALUES('S300','王平');" }, { k: "D", t: "INSERT INTO tb_student(studentNo,studentName，classNo) VALUES('S400','赵平');" }],
+    answer: "B",
+    chapter: "C02",
+    topic: "C02-3",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0074",
+    type: "single",
+    stem: "以下关于子查询的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "子查询的结果可以是单个值，也可以是数据集" }, { k: "B", t: "子查询都可以用连接查询实现" }, { k: "C", t: "子查询的结果不能是空值" }, { k: "D", t: "子查询与父查询之间只能使用比较运算符连接" }],
+    answer: "A",
+    chapter: "C03",
+    topic: "C03-5",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0075",
+    type: "single",
+    stem: "设视图定义如下：\nCREATE VIEW v_score(sNo,avgS)\nAS\nSELECT studentNo,avg(score)\nFROM tb_score\nGROUP BY studentNo\nORDER BY studentNo;\n以下关于该视图的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "v_score 包含 sNo、avgS 两列" }, { k: "B", t: "可以用 UPDATE 语句更新 v_score 的数据" }, { k: "C", t: "v_score 中的数据按 studentNo 降序排列" }, { k: "D", t: "能够在 v_score 上建立触发器" }],
+    answer: "A",
+    explain: "B ❌：视图里面用到了聚合函数 `avg()` + `GROUP BY`，属于分组聚合视图，不能 UPDATE 更新。\nD ❌：触发器是建立在**基本表上，不能建立在视图上。",
+    chapter: "C06",
+    topic: "C06-1",
+    diff: 3,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0076",
+    type: "single",
+    stem: "以下关于索引的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "一个表上能建立多个聚集索引" }, { k: "B", t: "一个索引可以包含多个列" }, { k: "C", t: "唯一性索引必须建立在主键的属性列上" }, { k: "D", t: "使用索引能够提升数据更新的速度" }],
+    answer: "B",
+    chapter: "C06",
+    topic: "C06-2",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0077",
+    type: "single",
+    stem: "以下关于存储过程的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "使用存储过程，有利于提高系统性能" }, { k: "B", t: "存储过程不能使用输出参数" }, { k: "C", t: "存储过程中用 SET 声明局部变量" }, { k: "D", t: "一个存储过程只能定义、使用一个游标" }],
+    answer: "A",
+    chapter: "C05",
+    topic: "C05-3",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0078",
+    type: "single",
+    stem: "以下关于触发器的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "触发器用 CALL 语句调用" }, { k: "B", t: "触发器不能单独存在，必须建立在表或视图上" }, { k: "C", t: "触发器能够响应 INSERT、UPDATE、DELETE、SELECT 等操作" }, { k: "D", t: "使用 BEFORE 可以对插入数据表的数据进行验证，保证数据的正确性" }],
+    answer: "D",
+    explain: "A 错：`CALL` 是调用存储过程；触发器是自动触发，不需要 CALL。\nB 错：MySQL 的触发器**只能建立在表上，不能建在视图上。\nC 错：触发器只响应 `INSERT`、`UPDATE`、`DELETE`，不响应 `SELECT`。\nD 对：`BEFORE` 就是在插入 / 修改 / 删除**之前**执行，可以校验数据、拦截非法数据，保证数据正确。",
+    chapter: "C05",
+    topic: "C05-5",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0079",
+    type: "single",
+    stem: "设定义存储函数的部分代码如下：\nDELIMITER $$\nCREATE FUNCTION fn_test(sno CHAR(10))\nRETURNS INT\nBEGIN\n  DECLARE x INT ;\n  ……\n  RETURN x;\nEND $$\n以下关于上述代码的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "x 是局部变量" }, { k: "B", t: "代码有误，x 的数据类型与 sno 的数据类型不一致" }, { k: "C", t: "代码有误，RETURNS INT 应改为 RETURN INT" }, { k: "D", t: "sno 是函数的返回值" }],
+    answer: "A",
+    chapter: "C05",
+    topic: "C05-3",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0080",
+    type: "single",
+    stem: "以下关于事件的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "事件用 ENABLE 关闭" }, { k: "B", t: "使用事件调度器前，应确保 EVENT_SCHEDULER 被开启" }, { k: "C", t: "事件能够在特定的时间或某个表的特定动作被触发执行" }, { k: "D", t: "事件定义后，不能更改事件的名称" }],
+    answer: "B",
+    chapter: "C05",
+    topic: "C05-5",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0081",
+    type: "single",
+    stem: "设语句：\nCREATE TRIGGER tr_student AFTER INSERT\nON tb_student FOR EACH ROW\nSET @str=NEW.studentNo;\n以下关于该语句的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "tr_student 在 INSERT 操作之后触发" }, { k: "B", t: "语句有错，不能使用 NEW 表" }, { k: "C", t: "UPDATE 相当于删除旧数据、同时插入新数据，因此也能触发 tr_student" }, { k: "D", t: "@str 是 tr_student 的局部变量" }],
+    answer: "A",
+    chapter: "C05",
+    topic: "C05-5",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0082",
+    type: "single",
+    stem: "设语句：\nSELECT * FROM db_test.tb_score\nINTO OUTFILE 'c:/tb1.txt'\nFIELDS TERMINATED BY '*'\nOPTIONALLY ENCLOSED BY '\"'\nLINES TERMINATED BY '?';\n以下关于该语句的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "tb1.txt 中包含 db_test.tb_score 的结构和数据" }, { k: "B", t: "tb1.txt 文件中字段分隔符是 *" }, { k: "C", t: "语句的作用是显示 c:/tb1.txt 文件的内容" }, { k: "D", t: "把语句中 INTO OUTFILE 改为 INFILE，可将 c:/tb1.txt 文件内容导入 db_test.tb_score" }],
+    answer: "B",
+    chapter: "C09",
+    topic: "C09-2",
+    diff: 3,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0083",
+    type: "single",
+    stem: "以下能够将用户名“User1”修改为“zhang”的语句是（ ）。",
+    options: [{ k: "A", t: "RENAME USER 'User1'@'localhost' TO 'zhang'@'localhost';" }, { k: "B", t: "CREATE USER 'User1'@'localhost' TO 'zhang'@'localhost';" }, { k: "C", t: "CHANGE USERNAME 'User1'@'localhost' TO 'zhang'@'localhost';" }, { k: "D", t: "UPDATE USER 'User1' TO 'zhang';" }],
+    answer: "A",
+    chapter: "C08",
+    topic: "C08-2",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0084",
+    type: "single",
+    stem: "设有语句：\nGRANT SELECT,INSERT ON * TO 'User1'@'loaclhost'\nIDENTIFIED BY 'user'\nWITH GRANT OPTION;\n执行以上语句，以下叙述中正确的是（ ）。",
+    options: [{ k: "A", t: "User1 被赋予对所有数据库、所有表的 SELECT、INSERT 权限" }, { k: "B", t: "User1 的口令是 user" }, { k: "C", t: "User1 不能把自己所拥有的权限转移给其他用户" }, { k: "D", t: "User1 必须是数据库的已有用户，否则授权失败" }],
+    answer: "B",
+    chapter: "C08",
+    topic: "C08-3",
+    diff: 3,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0085",
+    type: "single",
+    stem: "以下关于用户权限管理的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "新创建的合法用户，只能查看数据库中的数据" }, { k: "B", t: "访问权限控制的最小对象是表" }, { k: "C", t: "具有合法权限的用户可将自己所拥有的权限转移给其他用户" }, { k: "D", t: "存储过程的创建者才拥有该存储过程的执行权" }],
+    answer: "C",
+    chapter: "C08",
+    topic: "C08-3",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0086",
+    type: "single",
+    stem: "以下关于数据库备份的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "计算机病毒破坏的数据库，无法使用备份的数据库副本进行恢复操作" }, { k: "B", t: "数据库备份与恢复操作能够将数据库从一个服务器移动到另一个服务器" }, { k: "C", t: "数据库备份只能完整地备份整个数据库的内容及表结构" }, { k: "D", t: "导入数据行的格式与备份时数据行的格式无关" }],
+    answer: "B",
+    chapter: "C09",
+    topic: "C09-2",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0087",
+    type: "single",
+    stem: "以下关于二进制日志文件的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "只要有二进制日志文件，就能够完整地恢复整个数据库" }, { k: "B", t: "二进制日志文件记录了对数据库的所有操作" }, { k: "C", t: "开启二进制日志文件，不会影响系统的性能" }, { k: "D", t: "系统开启二进制日志后，自动生成二进制日志文件" }],
+    answer: "D",
+    chapter: "C09",
+    topic: "C09-1",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  {
+    id: "ca0088",
+    type: "single",
+    stem: "设如下 PHP 代码：\n$conn=mysql_connect('localhost:3306','usera','userb');\n关于该语句的叙述中，正确的是（ ）。",
+    options: [{ k: "A", t: "若 $conn 的值为 0，表示数据库连接成功" }, { k: "B", t: "$conn 是连接数据库的函数" }, { k: "C", t: "登录服务器所使用的用户名为：userb" }, { k: "D", t: "localhost:3306 指明连接的服务器" }],
+    answer: "D",
+    chapter: "C05",
+    topic: "C05-6",
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  /* ===================== 七、NCRE 样题 · 基本操作（复合题）（共 1 题） ===================== */
+
+  {
+    id: "ca0089",
+    type: "complex",
+    title: "二、基本操作",
+    stem: "【基本操作·学生选课数据库 db_sc】tb_student(sno 学号, sname 姓名, sex 性别, birth 出生日期, native 籍贯, nation 民族, dept 所在院系)；tb_course(cno 课程编号, cname 课程名称, credit 学分, chour 课时数, term 开课学期)；tb_sc(sno 学号, cno 课程编号, score 成绩)。上述数据库及数据表已经创建，并已输入数据。请按要求完成以下操作。",
+    subs: [
+      { no: "1", stem: "1. 在学生表 tb_student 的 birth 字段后面增加一个字段 political（变长字符型，长度为 18），默认值为“团员”，用于记录学生的政治面貌。", answer: "（原卷参考答案略）参考实现：\nALTER TABLE tb_student\n  ADD COLUMN political VARCHAR(18) DEFAULT '团员' AFTER birth;", chapter: "C02", topic: "C02-1" },
+      { no: "2", stem: "2. 请在课程表中增加一门新课程，课程编号为“24001A”，课程名称为“人工智能导论”，课时数为 32，学分为 2。", answer: "（原卷参考答案略）参考实现：\nINSERT INTO tb_course(cno, cname, chour, credit)\nVALUES('24001A', '人工智能导论', 32, 2);", chapter: "C02", topic: "C02-3" },
+      { no: "3", stem: "3. 查询每个学院 2000 年以后（含 2000 年）出生的学生总人数，要求显示字段为“学院”和“00 后人数”，并按“00 后人数”降序排列。\n注意：请将该语句保存到考生文件夹的 sj13.txt 文件中，否则，没有成绩。", answer: "（原卷参考答案略）参考实现：\nSELECT dept AS 学院, COUNT(*) AS `00后人数`\nFROM tb_student\nWHERE YEAR(birth) >= 2000\nGROUP BY dept\nORDER BY `00后人数` DESC;", chapter: "C03", topic: "C03-3" },
+      { no: "4", stem: "4. 请为选修了“数据库”这门课程的学生建立一个名称为 v_mysql 的视图，要求该视图包含学生学号、姓名和成绩，并按成绩升序排列。", answer: "（原卷参考答案略）参考实现：\nCREATE VIEW v_mysql AS\nSELECT s.sno, s.sname, sc.score\nFROM tb_student s\n  JOIN tb_sc sc ON s.sno = sc.sno\n  JOIN tb_course c ON c.cno = sc.cno\nWHERE c.cname = '数据库'\nORDER BY sc.score;", chapter: "C06", topic: "C06-1" },
+      { no: "5", stem: "5. 请为已有用户 liufang（主机名为 localhost）授予修改课程学分和课时数的权限，并允许其转授该权限。", answer: "（原卷参考答案略）参考实现：\nGRANT UPDATE(credit, chour) ON db_sc.tb_course\nTO 'liufang'@'localhost'\nWITH GRANT OPTION;", chapter: "C08", topic: "C08-3" }
+    ],
+    chapter: null,
+    topic: null,
+    diff: 2,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  /* ===================== 八、NCRE 样题 · 简单应用（复合题）（共 1 题） ===================== */
+
+  {
+    id: "ca0090",
+    type: "complex",
+    title: "三、简单应用",
+    stem: "【简单应用·学生选课数据库 db_sc】tb_student(sno 学号, sname 姓名, sex 性别, birth 出生日期, native 籍贯, nation 民族, dept 所在院系)；tb_course(cno 课程编号, cname 课程名称, credit 学分, chour 课时数, term 开课学期)；tb_sc(sno 学号, cno 课程编号, score 成绩)。上述数据库及数据表已经创建，并已输入数据。请按要求完成以下操作。",
+    subs: [
+      { no: "1", stem: "1. 创建一个触发器 tr_insert_sc，要求当往 tb_sc 表插入数据时，检查成绩是否在 0-100 之间，如果不是则将成绩置空；如果学生为少数民族，其成绩自动加 5 分。\n注意：考生文件夹中 sj21.txt 文件已给出部分程序，但程序不完整，请删除下划线，并在该位置填上适当的内容，使程序补充完整。完成后，按原文件名保存在考生文件夹下，否则没有成绩。", answer: "（原卷参考答案略）参考实现：\nDELIMITER $$\nCREATE TRIGGER tr_insert_sc BEFORE INSERT ON tb_sc\nFOR EACH ROW\nBEGIN\n  IF NEW.score < 0 OR NEW.score > 100 THEN\n    SET NEW.score = NULL;\n  END IF;\n  IF (SELECT nation FROM tb_student WHERE sno = NEW.sno) <> '汉族' THEN\n    SET NEW.score = NEW.score + 5;\n  END IF;\nEND $$\nDELIMITER ;", chapter: "C05", topic: "C05-5" },
+      { no: "2", stem: "2. 创建一个存储过程 pr_sc，要求根据输入的课程名称，统计该课程的选课人数和平均成绩，并将统计结果返回给调用者。\n注意：考生文件夹中 sj22.txt 文件已给出部分程序，但程序不完整，请删除下划线，并在该位置填上适当的内容，使程序补充完整。完成后，按原文件名保存在考生文件夹下，否则没有成绩。", answer: "（原卷参考答案略）参考实现：\nDELIMITER $$\nCREATE PROCEDURE pr_sc(IN c_name VARCHAR(40),\n                       OUT cnt INT, OUT avg_score DECIMAL(5,2))\nBEGIN\n  SELECT COUNT(*), AVG(sc.score) INTO cnt, avg_score\n  FROM tb_sc sc JOIN tb_course c ON c.cno = sc.cno\n  WHERE c.cname = c_name;\nEND $$\nDELIMITER ;", chapter: "C05", topic: "C05-3" }
+    ],
+    chapter: "C05",
+    topic: null,
+    diff: 3,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
+  },
+
+  /* ===================== 九、NCRE 样题 · 综合应用（共 1 题） ===================== */
+
+  {
+    id: "ca0091",
+    type: "short",
+    stem: "【综合应用·学生选课数据库 db_sc】tb_student(sno 学号, sname 姓名, sex 性别, birth 出生日期, native 籍贯, nation 民族, dept 所在院系)；tb_course(cno 课程编号, cname 课程名称, credit 学分, chour 课时数, term 开课学期)；tb_sc(sno 学号, cno 课程编号, score 成绩)。上述数据库及数据表已经创建，并已输入数据。请按要求完成以下操作。\n\n考生文件夹下有名称为 sj3.php 的 PHP 程序。该程序的功能是对给定的学生选课数据库 db_sc 设计一个网页访问程序，要求根据输入的院系名称显示该学院学生选修的课程及成绩信息，如下图所示。\n该程序不完整，请在注释行“//**********found**********”下一行语句的下划线处填入正确的内容，然后删除下划线，但不要改动程序中的其他内容，也不能删除或移动“//**********found**********”。修改后的程序存盘时不得改变文件名和文件夹。\n注：操作题仅提供题干内容，素材文件略。",
+    answer: "（原卷参考答案略）样题只给出题干；sj3.php 的待填空缺、程序代码与页面截图均标注「素材文件略」，未随样题提供。",
+    chapter: "C05",
+    topic: "C05-6",
+    diff: 3,
+    source: ["全国计算机等级考试","NCRE 二级 MySQL 数据库程序设计 样题"]
   }
 
 ];
