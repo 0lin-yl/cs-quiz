@@ -1,7 +1,7 @@
 window.SUBJECTS = [
   {
-    id: "mysql", name: "MySQL / 数据库", status: "ready", total: 58,
-    desc: "数据库原理、SQL 语句、事务与并发、索引优化、备份恢复。当前收录中国农业大学课程考试试题 58 题（已逐题审核），后续持续补充。"
+    id: "mysql", name: "MySQL / 数据库", status: "ready", total: 153,
+    desc: "数据库原理、SQL 语句、事务与并发、索引优化、备份恢复。当前收录 3 套卷共 153 题：中国农业大学课程考试试题 54 题、NCRE 二级 MySQL 样题 33 题、NCRE 三级/四级数据库样题 66 题（答案均取自原卷）。"
   },
   { id: "ds", name: "数据结构", status: "soon", desc: "线性表、树、图、排序与查找，题库正在筹备。" },
   { id: "os", name: "操作系统", status: "soon", desc: "进程线程、内存管理、文件系统与死锁。" },
