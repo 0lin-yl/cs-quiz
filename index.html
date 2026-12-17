@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>码题 · 计算机专业刷题站</title>
 <meta name="description" content="面向计算机专业的在线刷题站：MySQL 数据库题库，支持刷题、错题本与笔记。">
-<link rel="stylesheet" href="assets/app.css?v=20261217i">
+<link rel="stylesheet" href="assets/app.css?v=20261217k">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
 </head>
 <body>
@@ -53,7 +53,7 @@
   var subj = q.get("subj") || "mysql";
   if (!valid[subj]) subj = "mysql";
   window.QB_SUBJECT = subj;
-  var V = "20261217i";
+  var V = "20261217k";
   ["mysql", "intro"].forEach(function (s) {
     document.write('<script src="data/' + s + '/questions.js?v=' + V + '"><\/script>');
     document.write('<script src="data/' + s + '/topics.js?v=' + V + '"><\/script>');
@@ -61,6 +61,6 @@
   document.write('<script src="data/subjects.js?v=' + V + '"><\/script>');
 })();
 </script>
-<script src="assets/app.js?v=20261217i"></script>
+<script src="assets/app.js?v=20261217k"></script>
 </body>
 </html>
