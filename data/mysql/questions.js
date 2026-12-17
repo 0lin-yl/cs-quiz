@@ -4245,4 +4245,773 @@ window.QB_MYSQL = [
     diff: 3,
     source: ["中国人民大学《数据库系统概论》课程在线题库", "中国人民大学《数据库系统概论》客观题"]
   },
+/* ===================== 十六、第三批题源（人大 SQL 章 16 题 + 2024.4 自考 04735 15 题 + 国开 2022 春 数据库运维 23 题，共 48 题） ===================== */
+  {
+    id: "ca0287",
+    type: "single",
+    stem: "SQL语言是（）的语言，容易学习。",
+    options: [
+      { k: "A", t: "过程化" },
+      { k: "B", t: "非过程化" },
+      { k: "C", t: "格式化" },
+      { k: "D", t: "导航式" }
+    ],
+    answer: "B",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0288",
+    type: "single",
+    stem: "在视图上不能完成的操作是（　）。",
+    options: [
+      { k: "A", t: "更新视图" },
+      { k: "B", t: "查询" },
+      { k: "C", t: "在视图上定义新的表" },
+      { k: "D", t: "在视图上定义新的视图" }
+    ],
+    answer: "C",
+    chapter: "C06",
+    topic: "C06-1",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0289",
+    type: "single",
+    stem: "SQL语言集数据查询、数据操纵、数据定义和数据控制功能于一体，其中，CREATE、DROP、ALTER语句是实现哪种功能（　）。",
+    options: [
+      { k: "A", t: "数据查询" },
+      { k: "B", t: "数据操纵" },
+      { k: "C", t: "数据定义" },
+      { k: "D", t: "数据控制" }
+    ],
+    answer: "C",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0290",
+    type: "single",
+    stem: "SQL语言中，删除一个视图的命令是（　）。",
+    options: [
+      { k: "A", t: "DELETE" },
+      { k: "B", t: "DROP" },
+      { k: "C", t: "CLEAR" },
+      { k: "D", t: "REMOVE" }
+    ],
+    answer: "B",
+    chapter: "C06",
+    topic: "C06-1",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0291",
+    type: "single",
+    stem: "在SQL语言中的视图VIEW是数据库的（　）。",
+    options: [
+      { k: "A", t: "外模式" },
+      { k: "B", t: "模式" },
+      { k: "C", t: "内模式" },
+      { k: "D", t: "存储模式" }
+    ],
+    answer: "A",
+    chapter: "C06",
+    topic: "C06-1",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0292",
+    type: "single",
+    stem: "下列的SQL语句中，（）不是数据定义语句。",
+    options: [
+      { k: "A", t: "CREATE TABLE" },
+      { k: "B", t: "DROP VIEW" },
+      { k: "C", t: "CREATE VIEW" },
+      { k: "D", t: "GRANT" }
+    ],
+    answer: "D",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0293",
+    type: "single",
+    stem: "若要撤销数据库中已经存在的表S，可用（　）。",
+    options: [
+      { k: "A", t: "DELETE TABLE S" },
+      { k: "B", t: "DELETE S" },
+      { k: "C", t: "DROP TABLE S" },
+      { k: "D", t: "DROP S" }
+    ],
+    answer: "C",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0294",
+    type: "single",
+    stem: "若要在基本表S中增加一列CN（课程名），可用（　）。",
+    options: [
+      { k: "A", t: "ADD TABLE S（CN CHAR（８））" },
+      { k: "B", t: "ADD TABLE S ALTER（CN CHAR（８））" },
+      { k: "C", t: "ALTER TABLE S ADD（CN CHAR（８））" },
+      { k: "D", t: "ALTER TABLE S （ADD CN CHAR（８））" }
+    ],
+    answer: "C",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0295",
+    type: "single",
+    stem: "学生关系模式 S（S＃，Sname，Sex，Age），S的属性分别表示学生的学号、姓名、性别、年龄。要在表S中删除一个属性“年龄”，可选用的SQL语句是（　）。",
+    options: [
+      { k: "A", t: "DELETE Age from S" },
+      { k: "B", t: "ALTER TABLE S DROP Age" },
+      { k: "C", t: "UPDATE S Age" },
+      { k: "D", t: "ALTER TABLE S ‘Age’" }
+    ],
+    answer: "B",
+    chapter: "C04",
+    topic: "C04-1",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0296",
+    type: "single",
+    stem: "有关系S（S＃，SNAME，SAGE），C（C＃，CNAME），SC（S＃，C＃，GRADE）。其中S＃是学生号，SNAME是学生姓名，SAGE是学生年龄， C＃是课程号，CNAME是课程名称。要查询选修“ACCESS”课的年龄不小于20的全体学生姓名的SQL语句是 SELECT SNAME FROM S，C，SC WHERE子句。 这里的WHERE子句的内容是（　）。",
+    options: [
+      { k: "A", t: "S.S# = SC.S# and C.C# = SC.C# and SAGE>=20 and CNAME=‘ACCESS’" },
+      { k: "B", t: "S.S# = SC.S# and C.C# = SC.C# and SAGE in>=20 and CNAME in ‘ACCESS’" },
+      { k: "C", t: "SAGE in>=20 and CNAME in ‘ACCESS’" },
+      { k: "D", t: "SAGE>=20 and CNAME=’ ACCESS’" }
+    ],
+    answer: "A",
+    chapter: "C03",
+    topic: "C03-2",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0297",
+    type: "single",
+    stem: "设关系数据库中一个表S的结构为S（SN，CN，grade），其中SN为学生名，CN为课程名，二者均为字符型；grade为成绩，数值型，取值范围0－100。若要把“张二的化学成绩80分”插入S中，则可用（　）。",
+    options: [
+      { k: "A", t: "ADD INTO S VALUES（’张二’，’化学’，’80’）" },
+      { k: "B", t: "INSERT INTO S VALUES（’张二’，’化学’，’80’）" },
+      { k: "C", t: "ADD INTO S VALUES（’张二’，’化学’，80）" },
+      { k: "D", t: "INSERT INTO S VALUES（’张二’，’化学’，80）" }
+    ],
+    answer: "D",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0298",
+    type: "single",
+    stem: "在SQL语言中，子查询是（　）。",
+    options: [
+      { k: "A", t: "返回单表中数据子集的查询语言" },
+      { k: "B", t: "选取多表中字段子集的查询语句" },
+      { k: "C", t: "选取单表中字段子集的查询语句" },
+      { k: "D", t: "嵌入到另一个查询语句之中的查询语句" }
+    ],
+    answer: "D",
+    chapter: "C03",
+    topic: "C03-5",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0299",
+    type: "single",
+    stem: "有关系S（S＃，SNAME，SEX），C（C＃，CNAME），SC（S＃，C＃，GRADE）。其中S＃是学生号，SNAME是学生姓名，SEX是性别， C＃是课程号，CNAME是课程名称。要查询选修“数据库”课的全体男生姓名的SQL语句是SELECT SNAME FROM S，C，SC WHERE子句。这里的WHERE子句的内容是（　）。",
+    options: [
+      { k: "A", t: "S.S# = SC.S# and C.C# = SC.C# and SEX=’男’ and CNAME=’数据库’" },
+      { k: "B", t: "S.S# = SC.S# and C.C# = SC.C# and SEX in’男’and CNAME in’数据库’" },
+      { k: "C", t: "SEX ’男’ and CNAME ’ 数据库’" },
+      { k: "D", t: "S.SEX=’男’ and CNAME=’ 数据库’" }
+    ],
+    answer: "A",
+    chapter: "C03",
+    topic: "C03-2",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0300",
+    type: "single",
+    stem: "若用如下的SQL语句创建了一个表SC： CREATE TABLE SC （S# CHAR（6） NOT NULL，C# CHAR（3） NOT NULL，SCORE INTEGER，NOTE CHAR（20））；向SC表插入如下行时，（）行可以被插入。",
+    options: [
+      { k: "A", t: "（’201009’，’111’，60，必修）" },
+      { k: "B", t: "（’200823’，’101’，NULL，NULL）" },
+      { k: "C", t: "（NULL，’103’，80，’选修’）" },
+      { k: "D", t: "（’201132’，NULL，86，’ ’）" }
+    ],
+    answer: "B",
+    chapter: "C02",
+    topic: "C02-1",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0301",
+    type: "single",
+    stem: "假设学生关系S（S＃，SNAME，SEX），课程关系C（C＃，CNAME），学生选课关系SC（S＃，C＃，GRADE）。要查询选修“Computer”课的男生姓名，将涉及到关系（　）。",
+    options: [
+      { k: "A", t: "S" },
+      { k: "B", t: "S，SC" },
+      { k: "C", t: "C，SC" },
+      { k: "D", t: "S，C，SC" }
+    ],
+    answer: "D",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 2,
+    source: ["中国人民大学《数据库系统概论》课程在线题库", "第三章 关系数据库标准语言 SQL"]
+  },
+  {
+    id: "ca0302",
+    type: "single",
+    stem: "一般由数据库、数据库管理系统及其相关实用工具、应用程序、数据库管理员和用户构成，在计算机系统中引入数据库后的系统构成为（　）。",
+    options: [
+      { k: "A", t: "Data" },
+      { k: "B", t: "DB" },
+      { k: "C", t: "DBMS" },
+      { k: "D", t: "DBS" }
+    ],
+    answer: "D",
+    chapter: "C01",
+    topic: "C01-2",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0303",
+    type: "single",
+    stem: "对数据库中用户能够看见和使用的局部数据的逻辑结构和特征进行描述的数据库模式结构为（　）。",
+    options: [
+      { k: "A", t: "外模式" },
+      { k: "B", t: "逻辑模式" },
+      { k: "C", t: "模式" },
+      { k: "D", t: "内模式" }
+    ],
+    answer: "A",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0304",
+    type: "single",
+    stem: "设关系 R 和 S 的结构相同，且各有 10 个元组，则 R-S 的元组个数为（　）。",
+    options: [
+      { k: "A", t: "10" },
+      { k: "B", t: "小于等于 10" },
+      { k: "C", t: "20" },
+      { k: "D", t: "小于等于 20" }
+    ],
+    answer: "B",
+    chapter: "C04",
+    topic: "C04-1",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0305",
+    type: "single",
+    stem: "关系代数的四种专门关系运算是（　）。",
+    options: [
+      { k: "A", t: "× σ ÷ □" },
+      { k: "B", t: "π × ÷ □" },
+      { k: "C", t: "÷ ⋈ σ π" },
+      { k: "D", t: "× ÷ σ π" }
+    ],
+    answer: "C",
+    chapter: "C04",
+    topic: "C04-3",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0306",
+    type: "single",
+    stem: "SQL 中删除索引用的命令是（　）。",
+    options: [
+      { k: "A", t: "DROP SCHEMA" },
+      { k: "B", t: "DROP TABLE" },
+      { k: "C", t: "DROP VIEW" },
+      { k: "D", t: "DROP INDEX" }
+    ],
+    answer: "D",
+    chapter: "C06",
+    topic: "C06-2",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0307",
+    type: "single",
+    stem: "SQL 中的视图通过查询语句从（）导出。",
+    options: [
+      { k: "A", t: "查看表" },
+      { k: "B", t: "更新表" },
+      { k: "C", t: "基本表或视图" },
+      { k: "D", t: "索引表" }
+    ],
+    answer: "C",
+    chapter: "C06",
+    topic: "C06-1",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0308",
+    type: "single",
+    stem: "设 R 属于第一范式，若在 R 中消除了部分函数依赖与传递函数依赖，则 R 至少属于（　）。",
+    options: [
+      { k: "A", t: "第一范式" },
+      { k: "B", t: "第二范式" },
+      { k: "C", t: "第三范式" },
+      { k: "D", t: "第四范式" }
+    ],
+    answer: "C",
+    chapter: "C11",
+    topic: "C11-3",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0309",
+    type: "single",
+    stem: "关系模式中数据依赖问题的存在，可能会导致库中数据插入异常，这是指（　）。",
+    options: [
+      { k: "A", t: "插入了不该插入的数据" },
+      { k: "B", t: "数据插入后导致数据库处于不一致状态" },
+      { k: "C", t: "该插入的数据不能实现插入" },
+      { k: "D", t: "插入了不正确的数据" }
+    ],
+    answer: "C",
+    chapter: "C11",
+    topic: "C11-1",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0310",
+    type: "single",
+    stem: "若有函数依赖 X→Y，并且对 X 的某个真子集 X'，有 X'→Y 成立，则称为（　）。",
+    options: [
+      { k: "A", t: "Y 完全函数依赖于 X" },
+      { k: "B", t: "X 完全函数依赖于 Y" },
+      { k: "C", t: "Y 部分函数依赖于 X" },
+      { k: "D", t: "X 部分函数依赖于 Y" }
+    ],
+    answer: "C",
+    chapter: "C11",
+    topic: "C11-1",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0311",
+    type: "single",
+    stem: "在数据库系统中 DCL 表示（　）。",
+    options: [
+      { k: "A", t: "数据操纵语言" },
+      { k: "B", t: "数据描述语言" },
+      { k: "C", t: "数据库语言" },
+      { k: "D", t: "数据控制语言" }
+    ],
+    answer: "D",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0312",
+    type: "single",
+    stem: "关于触发器的定义，正确的描述是（　）。",
+    options: [
+      { k: "A", t: "触发器和约束都是在数据修改前被触发" },
+      { k: "B", t: "触发器是一个能自动执行的特殊的存储过程" },
+      { k: "C", t: "触发器作为一个独立的对象存在，与其他对象无关" },
+      { k: "D", t: "触发器是在数据修改前被触发，约束是在数据修改后被触发" }
+    ],
+    answer: "B",
+    chapter: "C05",
+    topic: "C05-5",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0313",
+    type: "single",
+    stem: "用二维表格结构表示实体以及实体间联系的数据模型为（　）。",
+    options: [
+      { k: "A", t: "网状模型" },
+      { k: "B", t: "层次模型" },
+      { k: "C", t: "关系模型" },
+      { k: "D", t: "面向对象模型" }
+    ],
+    answer: "C",
+    chapter: "C04",
+    topic: "C04-1",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0314",
+    type: "single",
+    stem: "如果一个班只有一个班长，且该班长不能同时担任其他班的班长，班和班长两个实体之间的联系属于（　）。",
+    options: [
+      { k: "A", t: "一对一联系" },
+      { k: "B", t: "一对二联系" },
+      { k: "C", t: "多对多联系" },
+      { k: "D", t: "一对多联系" }
+    ],
+    answer: "A",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0315",
+    type: "single",
+    stem: "关系模式中的候选键满足的条件为（　）。",
+    options: [
+      { k: "A", t: "有且仅有 1 个" },
+      { k: "B", t: "必然有多个" },
+      { k: "C", t: "可以有 1 或多个" },
+      { k: "D", t: "只能有 0 或 1 个" }
+    ],
+    answer: "C",
+    chapter: "C11",
+    topic: "C11-2",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0316",
+    type: "single",
+    stem: "对用户访问数据库的权限加以限定是为了保护数据库的（　）。",
+    options: [
+      { k: "A", t: "安全性" },
+      { k: "B", t: "完整性" },
+      { k: "C", t: "一致性" },
+      { k: "D", t: "并发性" }
+    ],
+    answer: "A",
+    chapter: "C08",
+    topic: "C08-3",
+    diff: 2,
+    source: ["高等教育自学考试", "2024 年 4 月 数据库系统原理（课程代码 04735）真题 · 选择题（原卷无答案，答案经整理核定）"]
+  },
+  {
+    id: "ca0317",
+    type: "single",
+    stem: "MySQL 服务器的存储引擎中支持事务处理、支持外键、支持崩溃修复能力和并发控制的存储引擎是（　）。",
+    options: [
+      { k: "A", t: "InnoDB" },
+      { k: "B", t: "MyISAM" },
+      { k: "C", t: "Memory" },
+      { k: "D", t: "NDB" }
+    ],
+    answer: "A",
+    chapter: "C07",
+    topic: "C07-1",
+    diff: 2,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0318",
+    type: "single",
+    stem: "在 MySQL 中，建立数据库用（　）。",
+    options: [
+      { k: "A", t: "CREATE TABLE" },
+      { k: "B", t: "CREATE TRIGGER" },
+      { k: "C", t: "CREATE INDEX" },
+      { k: "D", t: "CREATE DATABASE" }
+    ],
+    answer: "D",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 2,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0319",
+    type: "single",
+    stem: "为数据库表创建索引的目的是（　）。",
+    options: [
+      { k: "A", t: "创建主键" },
+      { k: "B", t: "创建唯一索引" },
+      { k: "C", t: "提高查询的检索性能" },
+      { k: "D", t: "归类" }
+    ],
+    answer: "C",
+    chapter: "C06",
+    topic: "C06-2",
+    diff: 2,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0320",
+    type: "single",
+    stem: "数据库审计的内容不包括（　）。",
+    options: [
+      { k: "A", t: "客户端 IP" },
+      { k: "B", t: "数据库内容" },
+      { k: "C", t: "数据库操作及数据库对象" },
+      { k: "D", t: "数据库操作内容" }
+    ],
+    answer: "B",
+    chapter: "C08",
+    topic: "C08-1",
+    diff: 2,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0321",
+    type: "single",
+    stem: "关于 create user 语句，下列说法正确的是（　）。",
+    options: [
+      { k: "A", t: "用来为用户设置名称和密码" },
+      { k: "B", t: "只有超级管理员权限才可以使用" },
+      { k: "C", t: "每增加一个新用户，都会在 User 表中添加一条新记录" },
+      { k: "D", t: "如果输入用户重名，则覆盖之前的名称" }
+    ],
+    answer: "C",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 2,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0322",
+    type: "single",
+    stem: "下列全部属于数据库层级操作权限（操作对象为表或者其他数据库逻辑层面）的是（　）。",
+    options: [
+      { k: "A", t: "select 权限、drop 权限、reload 权限、grant 权限" },
+      { k: "B", t: "index 权限、drop 权限、reload 权限、alter 权限" },
+      { k: "C", t: "index 权限、drop 权限、update 权限、grant 权限" },
+      { k: "D", t: "grant 权限、index 权限、create 权限、delete 权限" }
+    ],
+    answer: "B",
+    chapter: "C08",
+    topic: "C08-3",
+    diff: 2,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0323",
+    type: "single",
+    stem: "系统故障的恢复操作正确的是（　）。",
+    options: [
+      { k: "A", t: "反向扫描日志文件，对故障发生前已经提交的事务记入重做队列，故障发生时未完成的事务计入撤销队列" },
+      { k: "B", t: "反向扫描日志文件，对故障发生前已经提交的事务记入撤销队列，故障发生时未完成的事务计入重做队列" },
+      { k: "C", t: "正向扫描日志文件，对故障发生前已经提交的事务记入撤销队列，故障发生时未完成的事务计入重做队列" },
+      { k: "D", t: "正向扫描日志文件，对故障发生前已经提交的事务记入重做队列，故障发生时未完成的事务计入撤销队列" }
+    ],
+    answer: "D",
+    chapter: "C09",
+    topic: "C09-1",
+    diff: 2,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0324",
+    type: "single",
+    stem: "获取当前二进制日志文件所在的位置的正确命令是（　）。",
+    options: [
+      { k: "A", t: "show master status" },
+      { k: "B", t: "show master logs status" },
+      { k: "C", t: "show binary status" },
+      { k: "D", t: "show binary logs status" }
+    ],
+    answer: "A",
+    chapter: "C09",
+    topic: "C09-1",
+    diff: 2,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0325",
+    type: "single",
+    stem: "查询已执行 SELECT 语句总数的命令是（　）。",
+    options: [
+      { k: "A", t: "show global status" },
+      { k: "B", t: "show global status Com_delete" },
+      { k: "C", t: "show global status Com_update" },
+      { k: "D", t: "show global status Com_select" }
+    ],
+    answer: "D",
+    chapter: "C03",
+    topic: "C03-1",
+    diff: 2,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0326",
+    type: "single",
+    stem: "关于 MySQL 最大连接数，以下说法错误的是（　）。",
+    options: [
+      { k: "A", t: "当已使用连接数占最大连接数的 85% 时是相对理想的状态" },
+      { k: "B", t: "可以通过命令行永久修改 max_connections 的值" },
+      { k: "C", t: "MySQL 总会保留一个连接用于管理员的登陆" },
+      { k: "D", t: "当已使用连接数超过最大连接数时，新的连接将会被拒绝" }
+    ],
+    answer: "B",
+    chapter: "C01",
+    topic: "C01-7",
+    diff: 2,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0327",
+    type: "single",
+    stem: "主数据库的进行服务器 ID 等相关配置的文件是（　）。",
+    options: [
+      { k: "A", t: "my.ini" },
+      { k: "B", t: "mysql--relay-bin.index" },
+      { k: "C", t: "my.txt" },
+      { k: "D", t: "master.info" }
+    ],
+    answer: "A",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 2,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0328",
+    type: "single",
+    stem: "从数据库服务器中 I/O 线程的作用是（　）。",
+    options: [
+      { k: "A", t: "中继日志文件的管理" },
+      { k: "B", t: "保存节点自身产生的事件" },
+      { k: "C", t: "保存接收来自其他节点的事件" },
+      { k: "D", t: "访问主数据库的二进制文件存放在中继日志文件中" }
+    ],
+    answer: "D",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 2,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0329",
+    type: "multiple",
+    stem: "数据库的特点包括（　）。",
+    options: [
+      { k: "A", t: "实现数据共享" },
+      { k: "B", t: "减少数据的冗余" },
+      { k: "C", t: "数据的独立性" },
+      { k: "D", t: "数据实现集中控制" }
+    ],
+    answer: "ABCD",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 3,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0330",
+    type: "multiple",
+    stem: "下面关于创建和管理索引不正确的描述是（　）。",
+    options: [
+      { k: "A", t: "索引的目的是为增加数据操作的速度" },
+      { k: "B", t: "索引是数据库内部使用的对象" },
+      { k: "C", t: "索引建立得太多，会降低数据增加删除修改速度" },
+      { k: "D", t: "只能为一个字段建立索引" }
+    ],
+    answer: "ABD",
+    chapter: "C06",
+    topic: "C06-2",
+    diff: 3,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0331",
+    type: "multiple",
+    stem: "SELECT 语句完整性比较复杂，但至少包含的部分有（　）。",
+    options: [
+      { k: "A", t: "SELECT" },
+      { k: "B", t: "FROM" },
+      { k: "C", t: "WHERE" },
+      { k: "D", t: "GROUP" }
+    ],
+    answer: "AB",
+    chapter: "C03",
+    topic: "C03-1",
+    diff: 3,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0332",
+    type: "multiple",
+    stem: "下面正确恢复 SQL 格式备份数据的命令正确的是（　）。",
+    options: [
+      { k: "A", t: "mysql -uroot -p123456 employees departments< departments.sql" },
+      { k: "B", t: "mysql -uroot -p123456 employees < departments.sql" },
+      { k: "C", t: "直接在 mysql 命令行工具输入 source departments.sql" },
+      { k: "D", t: "直接在 mysql 命令行工具输入 source<departments.sql" }
+    ],
+    answer: "BC",
+    chapter: "C09",
+    topic: "C09-1",
+    diff: 3,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0333",
+    type: "multiple",
+    stem: "查询语句优化有以下哪些方法（　）。",
+    options: [
+      { k: "A", t: "查询重写" },
+      { k: "B", t: "并行查询" },
+      { k: "C", t: "查询重用" },
+      { k: "D", t: "拆分查询" }
+    ],
+    answer: "ABC",
+    chapter: "C06",
+    topic: "C06-3",
+    diff: 3,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
+  {
+    id: "ca0334",
+    type: "multiple",
+    stem: "测量从数据库延迟的方法有（　）。",
+    options: [
+      { k: "A", t: "SHOW SLAVE STATUS 命令" },
+      { k: "B", t: "SHOW BINLOG EVENTS 命令" },
+      { k: "C", t: "SHOW MASTER STATUS 命令" },
+      { k: "D", t: "采用第三方工具" }
+    ],
+    answer: "AD",
+    chapter: "C01",
+    topic: "C01-1",
+    diff: 3,
+    source: ["国家开放大学", "2022 年春季学期期末统一考试 数据库运维（试卷代号 4046）"]
+  },
 ];
