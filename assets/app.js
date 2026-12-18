@@ -39,9 +39,15 @@
     CH = {}; PT = {}; CNAME = {}; TNAME = {}; TDESC = {}; PCH = {};
     CHC.forEach(c => {
       CH[c.id] = c; CNAME[c.id] = c.name;
-      (c.points || []).forEach(p => { PT[p.id] = p; PCH[p.id] = c.id; TNAME[p.id] = p.name; TDESC[p.id] = p.desc; });
+      (c.points || []).forEach(p => {
+        PT[p.id] = p; PCH[p.id] = c.id; TNAME[p.id] = p.name; TDESC[p.id] = p.desc;
+        (p.children || []).forEach(k => {
+          PT[k.id] = k; PCH[k.id] = p.id; TNAME[k.id] = k.name; TDESC[k.id] = k.desc;
+        });
+      });
     });
-    POINT_N = CHC.reduce((n, c) => n + (c.points || []).length, 0);
+    /* 考点数按叶子计：节下有小节则算小节数，节本身无子级则算 1 个考点 */
+    POINT_N = CHC.reduce((n, c) => n + (c.points || []).reduce((m, p) => m + ((p.children || []).length ? p.children.length : 1), 0), 0);
     subjName = ((SUBJECTS.find(s => s.id === subj) || {}).name) || subj;
     /* 题型清单从题库现算：先按惯例排序，题库里多出来的自定义题型按出现顺序跟在后面 */
     const seen = [];
@@ -313,8 +319,14 @@
       qid: m[5] ? decodeURIComponent(m[5]) : ""
     };
   }
+  function topicInNode(q, t) {
+    if ((q.chapter || "") === t || q.topic === t) return true;
+    const node = PT[t];
+    if (node && node.children) return node.children.some(k => q.topic === k.id);
+    return false;
+  }
   function inAnyScope(q, list) {
-    return list.some(t => t === "__none__" ? !q.chapter : ((q.chapter || "") === t || q.topic === t));
+    return list.some(t => t === "__none__" ? !q.chapter : topicInNode(q, t));
   }
   function poolOf(topics, types, scope) {
     if (topics.length === 1 && topics[0] === "fixed") return (P.fixed || []).slice();
@@ -362,13 +374,23 @@
       const cp = CUR.filter(q => q.chapter === c.id);
       const open = P.open[c.id] !== false;
       const pts = (c.points || []).map((p, j) => {
-        const pq = CUR.filter(q => q.topic === p.id);
+        const kids = p.children || [];
+        const pq = CUR.filter(q => topicInNode(q, p.id));
+        const kidRows = kids.map((k, ki) => {
+          const kq = CUR.filter(q => q.topic === k.id);
+          return `<button class="pt-row kid ${has(k.id) ? "on" : ""}" data-pick="${esc(k.id)}">
+            <span class="pick-box">${has(k.id) ? "✓" : ""}</span>
+            <span class="pt-idx">${i + 1}.${j + 1}.${ki + 1}</span>
+            <span class="pt-name">${esc(k.name)}</span>
+            <span class="pt-meta">${kq.length} 题 · 已练 ${doneIn(kq)}</span>
+          </button>`;
+        }).join("");
         return `<button class="pt-row ${has(p.id) ? "on" : ""}" data-pick="${esc(p.id)}">
           <span class="pick-box">${has(p.id) ? "✓" : ""}</span>
           <span class="pt-idx">${i + 1}.${j + 1}</span>
           <span class="pt-name">${esc(p.name)}</span>
           <span class="pt-meta">${pq.length} 题 · 已练 ${doneIn(pq)}</span>
-        </button>`;
+        </button>${kidRows ? `<div class="kid-rows">${kidRows}</div>` : ""}`;
       }).join("");
       return `<div class="chap-block">
         <div class="chap-row">

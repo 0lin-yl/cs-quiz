@@ -290,6 +290,12 @@ hr.sep{border:none;border-top:1px solid var(--line);margin:18px 0}
 .pt-idx{color:var(--ink-3);font-size:12.5px;width:34px;flex:none}
 .pt-name{flex:1;font-size:14px}
 .pt-meta{color:var(--ink-3);font-size:12.5px;white-space:nowrap}
+/* 三级小节：缩进一层，编号为 章.节.小节 */
+.kid-rows{background:#fbfcfe}
+.pt-row.kid{padding-left:74px}
+.pt-row.kid .pt-idx{width:50px}
+.pt-row.kid .pt-name{font-size:13.5px;color:var(--ink-3)}
+.pt-row.kid.on .pt-name{color:var(--brand-d)}
 
 /* ===== 多选筛选：题型/状态/范围 + 底部开始条 ===== */
 .pick-label{font-size:13px;font-weight:700;color:var(--ink-2);margin-top:18px;display:flex;align-items:baseline;gap:8px}
