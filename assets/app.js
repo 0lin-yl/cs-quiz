@@ -11,7 +11,7 @@
     const suf = String(s.id).toUpperCase();
     const q = window["QB_" + suf] || [];
     const c = window["CHAPTERS_" + suf] || [];
-    if (q.length) BANKS[s.id] = { questions: q, chapters: c };
+    if (q.length || c.length) BANKS[s.id] = { questions: q, chapters: c };
   });
   let curSubj = window.QB_SUBJECT || "mysql";
   if (!BANKS[curSubj]) curSubj = Object.keys(BANKS)[0] || "mysql";
